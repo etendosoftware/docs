@@ -57,6 +57,20 @@ In the **Intercompany Documents** tab, it is necessary to select the required do
 
 Etendo uses the **Intercompany Documents** configuration of the Business Partner associated with the target organization to determine which inverse document type to create. If this configuration is missing or incomplete in the target Business Partner, Etendo does not generate the inverse document, or generates it with an incorrect document type.
 
+#### Business Partner Assigned to Several Organizations
+
+If the Business Partner of the invoice is assigned to more than one organization (for example, a legal entity and one of its child organizations), Etendo selects the organization of the inverse invoice using the **Intercompany Documents** configuration of the source Business Partner:
+
+-   Etendo keeps the organizations where the inverse document type can be used: first those whose document type belongs to the organization itself and, if there are none, those whose document type belongs to a parent organization.
+-   If exactly one organization matches, Etendo creates the inverse invoice in that organization.
+-   If no organization or more than one organization matches, Etendo does not create the inverse invoice and shows a warning. The source invoice is completed anyway.
+
+!!! info
+    If the inverse document type belongs to organization `*` or to a parent organization common to all of them, every organization matches and Etendo does not create the inverse invoice. Use a document type that belongs to the target organization.
+
+!!! info
+    This applies to invoices only. Intercompany orders keep their current behavior.
+
 ## Invoices and Orders
 
 !!! info
@@ -136,6 +150,8 @@ Use the following checklist to identify the cause when an intercompany document 
     -   The invoice has discounts that are not configured in the target organization.
     -   The document was completed with the standard **Complete** or **Book** action instead of **Bulk Completion**.
 -   The tax amount on the inverse document is different from what you expected. Etendo does not copy the tax from the source document; it always recalculates the tax using the target organization's configuration. Check the tax setup, product, warehouse, and addresses in the target organization.
+-   Warning: *"The intercompany document was not created because the business partner ... is assigned to several organizations with intercompany configuration: ..."*. The inverse document type can be used in several of those organizations (see [Business Partner Assigned to Several Organizations](#business-partner-assigned-to-several-organizations)). Use a document type that belongs to only one of them, or assign the Business Partner to a single organization.
+-   Warning: *"The intercompany document was not created because the business partner ... has no document type configured for the organizations: ..."*. None of the organizations of the Business Partner can use the inverse document type configured in the source Business Partner. Configure a document type that belongs to the target organization.
 
 ---
 
