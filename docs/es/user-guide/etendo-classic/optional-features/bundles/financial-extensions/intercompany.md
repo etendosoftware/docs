@@ -59,6 +59,20 @@ En la solapa **Documentos de Intercompañía**, es necesario seleccionar los tip
 
 Etendo utiliza la configuración de **Documentos de Intercompañía** del tercero asociado a la organización destino para determinar qué tipo de documento inverso crear. Si esta configuración falta o está incompleta en el tercero destino, Etendo no genera el documento inverso, o lo genera con un tipo de documento incorrecto.
 
+#### Tercero asignado a varias organizaciones { #business-partner-assigned-to-several-organizations }
+
+Si el tercero de la factura está asignado a más de una organización (por ejemplo, una entidad legal y una de sus organizaciones hijas), Etendo selecciona la organización de la factura inversa utilizando la configuración de **Documentos de Intercompañía** del tercero origen:
+
+-   Etendo conserva las organizaciones en las que se puede utilizar el tipo de documento inverso: primero aquellas cuyo tipo de documento pertenece a la propia organización y, si no hay ninguna, aquellas cuyo tipo de documento pertenece a una organización padre.
+-   Si coincide exactamente una organización, Etendo crea la factura inversa en esa organización.
+-   Si no coincide ninguna organización o coincide más de una, Etendo no crea la factura inversa y muestra un aviso. La factura origen se completa igualmente.
+
+!!! info
+    Si el tipo de documento inverso pertenece a la organización `*` o a una organización padre común a todas ellas, coinciden todas las organizaciones y Etendo no crea la factura inversa. Utilice un tipo de documento que pertenezca a la organización destino.
+
+!!! info
+    Esto aplica solo a facturas. Los pedidos intercompañía mantienen su comportamiento actual.
+
 ## Facturas y pedidos { #invoices-and-orders }
 
 !!! info
@@ -138,6 +152,8 @@ Utilice la siguiente lista de comprobación para identificar la causa cuando un 
     -   La factura tiene descuentos que no están configurados en la organización destino.
     -   El documento se completó con la acción estándar **Completar** o **Registrar** en lugar de **Completado Masivo**.
 -   El importe del impuesto en el documento inverso es diferente de lo esperado. Etendo no copia el impuesto del documento origen; siempre recalcula el impuesto utilizando la configuración de la organización destino. Compruebe la configuración de impuestos, el producto, el almacén y las direcciones en la organización destino.
+-   Aviso: *"No se ha generado el documento intercompany porque el tercero ... está asignado en varias organizaciones con configuración intercompany: ..."*. El tipo de documento inverso se puede utilizar en varias de esas organizaciones (consulte [Tercero asignado a varias organizaciones](#business-partner-assigned-to-several-organizations)). Utilice un tipo de documento que pertenezca solo a una de ellas, o asigne el tercero a una sola organización.
+-   Aviso: *"No se ha generado el documento intercompany porque el tercero ... no tiene configurado un tipo de documento para las organizaciones: ..."*. Ninguna de las organizaciones del tercero puede utilizar el tipo de documento inverso configurado en el tercero origen. Configure un tipo de documento que pertenezca a la organización destino.
 
 ---
 
