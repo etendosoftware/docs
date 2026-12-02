@@ -382,6 +382,7 @@ plugins:
                       - Picking List: user-guide/etendo-classic/optional-features/bundles/warehouse-extensions/picking.md
                       - Stock Logistic Unit: user-guide/etendo-classic/optional-features/bundles/warehouse-extensions/stock-logistic-unit.md
                   - Supported Modules:
+                    - Etendo Modern Skin: user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin.md
                     - Tax Report Launcher: user-guide/etendo-classic/optional-features/supported-modules/tax-report-launcher.md
                 - How to Guides:
                     - How to Configure Email: user-guide/etendo-classic/how-to-guides/how-to-configure-email.md
@@ -1426,6 +1427,7 @@ nav:
             - Picking List: user-guide/etendo-classic/optional-features/bundles/warehouse-extensions/picking.md
             - Stock Logistic Unit: user-guide/etendo-classic/optional-features/bundles/warehouse-extensions/stock-logistic-unit.md
         - Supported Modules:
+          - Etendo Modern Skin: user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin.md
           - Tax Report Launcher: user-guide/etendo-classic/optional-features/supported-modules/tax-report-launcher.md
       - How to Guides:
           - How to Configure Email: user-guide/etendo-classic/how-to-guides/how-to-configure-email.md
