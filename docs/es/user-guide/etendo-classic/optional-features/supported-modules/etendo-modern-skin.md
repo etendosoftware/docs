@@ -53,9 +53,40 @@ El skin muestra algunas palabras propias: el menú **Acciones**, los menús **Ca
 
 ### Desinstalación { #uninstallation }
 
-Para apagar el skin sin desinstalarlo, configure la preferencia **Skin moderno habilitado** en `N` (consulte [Configuración](#configuration)). La apariencia estándar vuelve en el siguiente inicio de sesión.
+Para apagar el skin sin desinstalarlo, configure la preferencia **Skin moderno habilitado** en `N`. La apariencia estándar vuelve en el siguiente inicio de sesión. Consulte [Varios skins en el mismo entorno](#several-skins-in-the-same-environment).
 
 Para quitar el módulo, desinstálelo como cualquier otro módulo, ejecute `./gradlew update.database smartbuild` y reinicie Tomcat. Los registros del módulo salen de la base de datos con él.
+
+## Varios skins en el mismo entorno { #several-skins-in-the-same-environment }
+
+En un mismo entorno se pueden instalar varios skins a la vez. Ninguno reemplaza a los demás, y el skin estándar de Etendo está siempre disponible. Una preferencia activa o desactiva cada skin, por lo que el skin del entorno es una elección de configuración y no requiere desinstalar ningún módulo.
+
+Por ejemplo, un entorno con estos módulos instalados ofrece tres apariencias:
+
+| Apariencia | Módulo | Preferencia que la activa |
+| --- | --- | --- |
+| Skin estándar de Etendo | Incluido en Etendo Core | Se aplica cuando no hay otro skin activo |
+| Etendo UI Legacy | `com.smf.userinterface.skin.legacy` | **LegacySkin** (`SKINLEG_LegacySkin`) en `Y` |
+| Etendo Modern Skin | `com.etendo.modern.skin` | **Skin moderno habilitado** (`ETMSK_Enabled`) en `Y` (el valor por defecto después de la instalación) |
+
+Al iniciar una sesión, Etendo resuelve el skin en este orden:
+
+1. Si **LegacySkin** está en `Y`, la sesión usa el skin Legacy. El Modern Skin no se aplica, aunque esté habilitado.
+2. Si no, y **Skin moderno habilitado** está en `Y`, la sesión usa el Modern Skin.
+3. Si no, la sesión usa el skin estándar de Etendo.
+
+Configure el skin de todo el entorno con una preferencia a nivel de sistema y modifíquelo para un cliente, una organización, un rol o un usuario. Para alternar entre skins, cambie la preferencia y vuelva a iniciar sesión. Algunos casos habituales:
+
+| Objetivo | Preferencias |
+| --- | --- |
+| Modern Skin para todos | No hay nada que configurar después de la instalación. |
+| Skin estándar para todos, manteniendo instalado el Modern Skin | **Skin moderno habilitado** = `N` a nivel de sistema. |
+| Skin estándar por defecto, Modern Skin solo para algunos usuarios | **Skin moderno habilitado** = `N` a nivel de sistema, y `Y` para esos usuarios, roles o clientes. |
+| Modern Skin por defecto, skin estándar para un rol | **Skin moderno habilitado** = `N` para ese rol. |
+| Skin Legacy para un cliente | **LegacySkin** = `Y` para ese cliente. |
+
+!!!note
+    Las mismas reglas de prioridad se aplican a todas las preferencias: consulte [Qué valor se aplica](#configuration) en la sección siguiente.
 
 ## Configuración { #configuration }
 
@@ -150,7 +181,7 @@ Los campos ocultos mantienen sus valores y sus validaciones. Los campos obligato
     ![Página de inicio de sesión](../../../../../assets/user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin/login.png)
 
 - **Ventanas clásicas:** los procesos e informes con apariencia clásica, como **Balance de sumas y saldos**, toman los colores y los campos del skin. Sus propios íconos mantienen el aspecto estándar.
-- **Skin legado:** cuando el módulo Legacy Skin está activo para una sesión (preferencia `SKINLEG_LegacySkin` en `Y`), el Modern Skin no se aplica a esa sesión.
+- **Skin legado:** cuando el skin Legacy está activo para una sesión, el Modern Skin no se aplica a esa sesión. Consulte [Varios skins en el mismo entorno](#several-skins-in-the-same-environment).
 - **Otros módulos de skin:** no instale `com.etendoerp.skin.modern` junto con este módulo. Ambos modifican los mismos elementos de la interfaz.
 
 ---

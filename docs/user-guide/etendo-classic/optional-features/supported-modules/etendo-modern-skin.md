@@ -53,9 +53,40 @@ The skin shows a few words of its own: the **Actions** menu, the **Fields** and 
 
 ### Uninstallation
 
-To turn the skin off without uninstalling it, set the **Modern Skin Enabled** preference to `N` (see [Configuration](#configuration)). The standard appearance returns at the next login.
+To turn the skin off without uninstalling it, set the **Modern Skin Enabled** preference to `N`. The standard appearance returns at the next login. See [Several skins in the same environment](#several-skins-in-the-same-environment).
 
 To remove the module, uninstall it as any other module, run `./gradlew update.database smartbuild` and restart Tomcat. The module rows leave the database with it.
+
+## Several skins in the same environment
+
+Several skins can be installed in the same environment at the same time. None of them replaces the others, and the standard Etendo skin is always available. A preference turns each skin on or off, so the skin of the environment is a configuration choice and does not require uninstalling any module.
+
+For example, an environment with these modules installed offers three appearances:
+
+| Appearance | Module | Preference that turns it on |
+| --- | --- | --- |
+| Standard Etendo skin | Included in Etendo Core | Applies when no other skin is on |
+| Etendo UI Legacy | `com.smf.userinterface.skin.legacy` | **LegacySkin** (`SKINLEG_LegacySkin`) set to `Y` |
+| Etendo Modern Skin | `com.etendo.modern.skin` | **Modern Skin Enabled** (`ETMSK_Enabled`) set to `Y` (the default after installation) |
+
+When a session starts, Etendo resolves the skin in this order:
+
+1. If **LegacySkin** is `Y`, the session uses the Legacy skin. The Modern Skin does not apply, even if it is enabled.
+2. Otherwise, if **Modern Skin Enabled** is `Y`, the session uses the Modern Skin.
+3. Otherwise, the session uses the standard Etendo skin.
+
+Set the skin of the whole environment with a preference at system level, and override it for a client, an organization, a role or a user. To switch between skins, change the preference and log in again. Some common cases:
+
+| Goal | Preferences |
+| --- | --- |
+| Modern Skin for everyone | Nothing to configure after installation. |
+| Standard skin for everyone, keeping the Modern Skin installed | **Modern Skin Enabled** = `N` at system level. |
+| Standard skin by default, Modern Skin only for some users | **Modern Skin Enabled** = `N` at system level, and `Y` for those users, roles or clients. |
+| Modern Skin by default, standard skin for a role | **Modern Skin Enabled** = `N` for that role. |
+| Legacy skin for a client | **LegacySkin** = `Y` for that client. |
+
+!!!note
+    The same precedence rules apply to every preference: see [Which value applies](#configuration) in the next section.
 
 ## Configuration
 
@@ -150,7 +181,7 @@ Hidden fields keep their values and their validations. Required fields are marke
     ![Login page](../../../../assets/user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin/login.png)
 
 - **Classic windows:** processes and reports with the classic appearance, such as **Trial Balance**, take the skin colors and fields. Their own icons keep the standard look.
-- **Legacy skin:** when the Legacy Skin module is on for a session (preference `SKINLEG_LegacySkin` set to `Y`), the Modern Skin does not apply to it.
+- **Legacy skin:** when the Legacy skin is on for a session, the Modern Skin does not apply to it. See [Several skins in the same environment](#several-skins-in-the-same-environment).
 - **Other skin modules:** do not install `com.etendoerp.skin.modern` together with this module. Both change the same elements of the interface.
 
 ---
