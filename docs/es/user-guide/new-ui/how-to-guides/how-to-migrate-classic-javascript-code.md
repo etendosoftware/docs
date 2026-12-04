@@ -17,28 +17,25 @@ En **Etendo Classic**, un *Proceso definido* (un proceso configurado en el Dicci
 sin parámetros) puede llevar JavaScript escrito a mano que personaliza su diálogo: pre-rellenar campos
 cuando se abre, validar y transformar la entrada a medida que el usuario escribe, condicionar la ejecución a una
 confirmación, mostrar banners dentro del diálogo, lanzar procesos anidados o post-procesar la respuesta
-del servidor. En Classic este JavaScript se ejecuta dentro del entorno de ejecución de SmartClient.
+del servidor. En Classic este JavaScript está en la carpeta `web/<paquete java>/js/` del módulo y se ejecuta dentro
+del entorno de ejecución de SmartClient.
 
-La **nueva Workspace UI** reproduce ese comportamiento **sin SmartClient**. El JavaScript personalizado ya
-no está vinculado a un módulo de SmartClient; en su lugar se almacena como texto plano en un conjunto de columnas de
-metadatos del proceso y de sus parámetros. En tiempo de ejecución, la nueva UI compila ese texto y lo ejecuta
-contra un contexto controlado que emula las APIs de Classic que los scripts esperan. Esto hace que la
-capacidad sea **totalmente controlada por metadatos**: cualquier proceso se vuelve programable simplemente
-rellenando sus columnas — no se despliega código nuevo en la UI.
+La **nueva Workspace UI** reproduce ese comportamiento **sin SmartClient**. Ejecuta el JavaScript contra un
+contexto controlado que emula las APIs de Classic que los scripts esperan (`view`, `form`, `item`, `grid`, `OB`,
+los diálogos) y lo vincula a los procesos mediante **los mismos nombres de función** que el Diccionario de la
+Aplicación ya guarda para Classic.
 
-Esta guía explica **cómo migrar el JavaScript de un Proceso definido** de Classic a la nueva UI en
-su propio entorno. Si usted mantiene una instancia productiva con Procesos definidos personalizados cuyo
-JavaScript de Classic personaliza su comportamiento, esos scripts **no** se ejecutarán en la nueva UI
-hasta que se migren a las columnas de metadatos. Este documento es la referencia para esa migración.
+Esta guía explica **cómo migrar el JavaScript de sus propios Procesos definidos** para que mantengan su
+comportamiento en la nueva UI. Hasta que se migre, el JavaScript de Classic de un proceso **no** se ejecuta en la
+nueva UI.
 
 !!! info "Alcance y responsabilidades"
-    Esta guía está dirigida a desarrolladores que deben migrar el JavaScript de procesos Classic **sin
-    acceso al código fuente de la nueva UI**. La vía recomendada y con soporte es **seguir esta
-    documentación** y migrar a mano. Sus herramientas son **esta documentación** y los pasos manuales y
-    autogestionados que describe. Concretamente:
+    Esta guía está dirigida a desarrolladores que migran el JavaScript de Classic de sus propios módulos. El
+    trabajo es autogestionado:
 
-    1. Producir el código migrado **siguiendo esta guía**.
-    2. Pegarlo en los campos de metadatos correctos (consulte [Los campos de metadatos](#the-metadata-fields-where-the-migrated-code-goes)).
+    1. Escribir el archivo de la nueva UI de su módulo **siguiendo esta guía** (a mano, o con el
+       [skill de migración](#migrating-with-an-ai-assistant) en su asistente de IA).
+    2. Revisarlo con las [herramientas de migración](#step-4-check-the-file).
     3. **Validar el resultado manualmente** en el diálogo en ejecución.
     4. Si algo no funciona, **notificar el problema** — describir exactamente qué falla y dónde.
 
@@ -46,36 +43,293 @@ hasta que se migren a las columnas de metadatos. Este documento es la referencia
 
 ## Antecedentes: los cinco puntos de enganche de Classic { #background-the-five-classic-hook-points }
 
-Un Proceso definido de Classic puede asociar comportamiento en hasta cinco puntos. La nueva UI asigna cada
-uno a una columna de metadatos:
+Un Proceso definido de Classic puede asociar comportamiento en hasta cinco puntos. Cada uno es una función cuyo
+**nombre** se guarda en el Diccionario de la Aplicación:
 
-| # | Hook de Classic | Se dispara cuando | Ámbito |
-| - | --------------- | ----------------- | ------ |
-| 1 | `onLoad` | Se abre el diálogo del proceso | Process (`OBUIAPP_Process`) |
-| 2 | `onProcess` | El usuario pulsa el botón de ejecutar / OK | Process (`OBUIAPP_Process`) |
-| 3 | `onRefresh` | El diálogo necesita volver a obtener sus datos (p. ej. después de que se cierra un proceso anidado) | Process (`OBUIAPP_Process`) |
-| 4 | `onChange` | Se confirma el valor de un parámetro | Parameter (`OBUIAPP_Parameter`) |
-| 5 | `onGridLoad` | Un parámetro de grilla insertada termina de cargar las filas | Parameter (`OBUIAPP_Parameter`) |
+| # | Hook | Se dispara cuando | Campo de Classic (Diccionario de la Aplicación) |
+| - | ---- | ----------------- | ----------------------------------------------- |
+| 1 | `onLoad` | Se abre el diálogo del proceso | Proceso › **On Load Function** |
+| 2 | `onProcess` | El usuario pulsa el botón de ejecutar / OK | Proceso › **Client Side Validation** |
+| 3 | `onRefresh` | El diálogo necesita volver a obtener sus datos (p. ej. después de que se cierra un proceso anidado) | Proceso › **On Refresh Function** |
+| 4 | `onChange` | Cambia el valor de un parámetro | Parámetro › **On Change Function** |
+| 5 | `onGridLoad` | Un parámetro de grilla insertada termina de cargar las filas | Parámetro › **On Grid Load Function** |
 
-Más allá de estos puntos de entrada, un archivo de proceso de Classic es un único *módulo* de JavaScript:
-los puntos de entrada llaman a funciones auxiliares compartidas, constantes y estado de closure declarados
-en el mismo archivo. La nueva UI reproduce esto con una columna dedicada de **ámbito de módulo** (consulte
-[`em_etmeta_payscript_logic`](#4-em_etmeta_payscript_logic-shared-module-scope)).
+Un parámetro de grilla también puede nombrar una **función de selección** (en la solapa de su referencia de
+ventana), y un **validador** y una **función de cambio** para cada columna. Un proceso **manual** (patrón de UI
+*Manual*) nombra un **Handler** de JavaScript al que el botón llama en lugar de abrir un diálogo.
 
-El **objetivo de la migración es la paridad de comportamiento**: un proceso migrado debe comportarse igual
-que su contraparte de Classic, con el JavaScript residiendo en los metadatos en lugar de en un módulo de
-SmartClient.
+Más allá de estos puntos de entrada, un archivo de Classic es un único *módulo* de JavaScript: los puntos de
+entrada llaman a funciones auxiliares, constantes y estado declarados en el mismo archivo.
+
+El **objetivo de la migración es la paridad de comportamiento**: un proceso migrado debe comportarse igual que su
+equivalente de Classic.
+
+---
+
+## Dónde va el código migrado { #where-the-migrated-code-goes }
+
+El código migrado puede estar en dos lugares. Use el archivo de módulo:
+
+| | **Archivo de módulo** (recomendado) | **Campos de metadatos** (alternativa) |
+| - | ----------------------------------- | ------------------------------------- |
+| Dónde | `web/<paquete java>/newui/*.js` en su módulo, junto a la carpeta `js/` de Classic | Siete columnas `EM_ETMETA_*` del proceso y de sus parámetros |
+| Se vincula por | los nombres de función de Classic del Diccionario de la Aplicación | el propio campo |
+| Código | sus funciones de Classic, con sus nombres, argumentos y `this` de Classic | una función flecha por campo, con los argumentos de la nueva UI |
+| Se distribuye | con el módulo, como cualquier recurso web | como datos del Diccionario de la Aplicación de un módulo |
+| Cubre | los cinco hooks, las funciones de selección / validador / cambio de columna de las grillas y los handlers de procesos manuales | los cinco hooks y un ámbito de módulo compartido |
+
+**Precedencia.** Para cada hook, la nueva UI usa su campo `EM_ETMETA_*` cuando tiene código; si no, la función del
+archivo de módulo con el nombre de Classic del hook. Por eso los campos también sirven para **sobrescribir**: poner
+código en un campo reemplaza la función del archivo de módulo para ese hook, sin publicar el módulo.
+
+Un proceso cuya función de Classic no define ningún archivo de módulo sigue funcionando como hoy: por ejemplo, un
+`onProcess` sin función en la nueva UI sigue ejecutando la clase Java del proceso.
+
+!!! info "Disponibilidad"
+    Los archivos de módulo y las convenciones de llamada de Classic están disponibles desde **Etendo 27**, la
+    primera versión de la nueva UI. Actualice el core, la nueva UI y sus módulos juntos.
+
+---
+
+## Migrar a un archivo de módulo { #migrating-to-a-module-file }
+
+### Paso 1 — Crear la carpeta y su manifiesto { #step-1-create-the-folder-and-its-manifest }
+
+Cree `web/<paquete java de su módulo>/newui/` en su módulo, junto a la carpeta `js/` de Classic, con un
+`manifest.json` que liste los archivos en orden de carga:
+
+```text
+modules/com.acme.sales/web/com.acme.sales/
+  js/acme-invoice.js            ← Classic (sin cambios)
+  newui/
+    manifest.json
+    acme-invoice.js             ← nueva UI
+```
+
+```json
+{ "apiVersion": 1, "files": ["acme-invoice.js"] }
+```
+
+- Solo se aceptan nombres de archivo `.js` simples (sin carpetas ni `..`).
+- Classic nunca carga `newui/`, y la nueva UI nunca carga `js/`.
+- Los archivos de un módulo se ejecutan después de los de los módulos de los que depende, así que un módulo puede
+  redefinir una función de un módulo del que depende, como en Classic.
+
+### Paso 2 — Copiar las funciones con sus nombres de Classic { #step-2-copy-the-functions-with-their-classic-names }
+
+Copie en el archivo de la nueva UI las funciones que nombra el Diccionario de la Aplicación, y las funciones
+auxiliares y constantes que usan. **Mantenga sus nombres, sus argumentos y su uso de `this`**: la nueva UI las
+llama como lo hace Classic (consulte [Convenciones de llamada](#calling-conventions)).
+
+```javascript
+// newui/acme-invoice.js
+OB.ACME = OB.ACME || {};
+OB.ACME.Invoice = OB.ACME.Invoice || {};
+
+const AMOUNT_FIELD = 'amount';
+
+OB.ACME.Invoice.onLoad = function (view) {
+  view.theForm.getItem('reference').setRequired(true);
+};
+
+OB.ACME.Invoice.amountOnChange = function (item, view, form) {
+  form.getItem('description').setDisabled(item.getValue() > 1000);
+};
+
+OB.ACME.Invoice.validate = function (view, actionHandlerCall, clientSideValidationFail) {
+  if (!view.theForm.getItem(AMOUNT_FIELD).getValue()) {
+    view.messageBar.setMessage(isc.OBMessageBar.TYPE_ERROR, null, OB.I18N.getLabel('ACME_AmountRequired'));
+    clientSideValidationFail();
+    return;
+  }
+  actionHandlerCall();
+};
+```
+
+Las funciones y constantes de un archivo se ven entre sí, como en Classic. Pero cada archivo se ejecuta por
+separado: cuando dos archivos de su módulo necesitan la misma función auxiliar, defínala en el espacio de nombres
+de su módulo (`OB.ACME.Utils.format = …`) en un archivo que esté antes en el manifiesto, y llámela a través de ese
+espacio de nombres.
+
+### Paso 3 — Quitar el código de SmartClient { #step-3-remove-the-smartclient-code }
+
+La nueva UI no ejecuta SmartClient. Tres tipos de código de Classic necesitan un cambio:
+
+1. **Clases, popups y formularios de SmartClient** (`isc.ClassFactory.defineClass`, `isc.OBPopup`,
+   `isc.DynamicForm`, `isc.OBGrid`, …) no se pueden ejecutar. Un archivo que los define en su nivel superior **no
+   carga**, y todos los procesos del archivo quedan sin sus funciones (la nueva UI le indica al administrador qué
+   archivo falló). Manténgalos solo en el archivo de Classic y use los equivalentes de la nueva UI:
+   `openDynamicForm({ title, fields })` para un formulario en un popup, `grid.setRowActions(...)` para botones en
+   una fila de la grilla.
+2. **Los miembros de `isc`** que ofrece la nueva UI son `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
+   `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt` e
+   `isc.clearPrompt`. Cualquier otro miembro es `undefined`.
+3. **Métodos de SmartClient en arreglos y textos.** SmartClient agrega métodos a todos los arreglos y textos, y el
+   código de Classic los usa sin notarlo. En la nueva UI lanzan un error — o, peor, `find` y `findIndex` existen
+   de forma nativa con otro significado y devuelven `undefined` sin error. Reemplácelos por los nativos:
+
+| SmartClient | JavaScript nativo |
+| ----------- | ----------------- |
+| `array.add(item)` | `array.push(item)` |
+| `array.addList(items)` | `array.push(...items)` |
+| `array.addAt(item, index)` / `array.removeAt(index)` | `array.splice(index, 0, item)` / `array.splice(index, 1)` |
+| `array.duplicate()` | `[...array]` |
+| `array.intersect(other)` | `array.filter((item) => other.includes(item))` |
+| `array.sortByProperty('p', true)` | `array.sort((a, b) => (a.p > b.p ? 1 : -1))` |
+| `array.getProperty('p')` | `array.map((item) => item.p)` |
+| `array.find('p', value)` / `array.findIndex('p', value)` | `array.find((item) => item.p === value)` / `array.findIndex((item) => item.p === value)` |
+| `array.first()` / `array.last()` | `array[0]` / `array.at(-1)` |
+| `array.contains(item)` / `text.contains(part)` | `array.includes(item)` / `text.includes(part)` |
+
+Dos reglas más:
+
+- **Sin estado entre aperturas.** La nueva UI vuelve a ejecutar el archivo cada vez que se abre un diálogo de
+  proceso, sobre un `OB` nuevo. Una caché o un contador guardado en `OB.<Módulo>` empieza vacío cada vez, y un
+  diálogo nunca afecta a otro. El código del nivel superior del archivo solo debería definir funciones y
+  constantes.
+- **Los mensajes son texto plano, con enlaces como acciones.** La barra de mensajes conserva solo las etiquetas de
+  formato y descarta los `onclick` en línea: los enlaces van en las `actions` del mensaje.
+
+### Paso 4 — Revisar el archivo { #step-4-check-the-file }
+
+El repositorio de la nueva UI
+([`com.etendorx.workspace-ui`](https://github.com/etendosoftware/com.etendorx.workspace-ui){target="_blank"})
+incluye las herramientas de migración. Clónelo junto a su instalación de Etendo, ejecute `pnpm install` y, desde
+su raíz:
+
+```bash
+# Métodos de SmartClient y miembros de isc que todavía usan los archivos newui de un módulo, con su reemplazo
+node scripts/ui-extensions/migrate.cjs lint --erp <raíz de etendo> --module <paquete java>
+
+# Las mismas reglas como entradas "no-restricted-syntax" de ESLint, para el .eslintrc.json de su módulo
+node scripts/ui-extensions/migrate.cjs lint --erp <raíz de etendo> --print-eslint
+
+# API de scripts de Classic que usa el JavaScript de sus módulos y que la nueva UI aún no ofrece, de más a menos usada
+node scripts/ui-extensions/migrate.cjs inventory --erp <raíz de etendo>
+node scripts/ui-extensions/migrate.cjs inventory --erp <raíz de etendo> --web <contexto desplegado>/web   # también módulos JAR
+```
+
+- `lint` no informa `.add(`, porque `BigDecimal` también lo tiene: revise esas llamadas a mano.
+- Una API que lista el `inventory` todavía no se ofrece: usarla lanza `"<api> is not implemented yet"`. Es una
+  carencia que hay que [notificar](#reporting-issues), no algo que resolver por su cuenta.
+- Para aplicar las mismas reglas en su editor y en su CI, agregue al `.eslintrc.json` de su módulo una entrada en
+  `overrides` para `"**/web/*/newui/*.js"` con las reglas `no-restricted-syntax` impresas (`etendo_core` tiene la
+  misma entrada).
+
+### Paso 5 — Desplegar y validar { #step-5-deploy-and-validate }
+
+Ejecute `./gradlew smartbuild` y **recargue la página de la nueva UI**: los archivos se toman en la siguiente
+recarga, sin recompilar la nueva UI ni reiniciar Tomcat. Luego abra cada proceso en la nueva UI y compárelo con
+Classic: el diálogo abre con los mismos valores, cada cambio reacciona igual, las grillas cargan y validan igual, y
+la ejecución da el mismo resultado.
+
+En las herramientas de desarrollo del navegador los archivos aparecen como `newui/<paquete java>/<archivo>`, así
+que puede poner puntos de interrupción en ellos. Un archivo que no carga, o una función que lanza un error, se
+informa en el diálogo con el módulo y el archivo.
+
+### Paso 6 — Notificar problemas { #step-6-report-problems }
+
+Si algo se comporta distinto que en Classic, o ve `"<api> is not implemented yet"`,
+[notifíquelo](#reporting-issues). No modifique la nueva UI en su entorno.
+
+**Regla de mantenimiento.** A partir de entonces, todo cambio al JavaScript de Classic de un proceso se publica con
+el mismo cambio en su archivo de la nueva UI, en el mismo módulo.
+
+---
+
+## Convenciones de llamada { #calling-conventions }
+
+La nueva UI llama a cada función **como lo hace Classic**, según cómo se vincula la función:
+
+| Hook | Cómo llama la nueva UI a una función vinculada por su nombre de Classic |
+| ---- | ----------------------------------------------------------------------- |
+| `onLoad` | `fn(view)`, con `this = view`. La metadata del proceso es `view.processDefinition` |
+| `onProcess` | `fn(view, actionHandlerCall, clientSideValidationFail, additionalInfo)`, con `this = view` |
+| `onRefresh` | `fn(view)`, con `this = view` |
+| `onChange` (parámetro) | `fn(item, view, form, grid)` |
+| `onGridLoad` | `fn(grid)`, con `this = grid`; la vista es `grid.view` |
+| Función de selección de la grilla | `fn(grid, record, state)`, en cada fila seleccionada o deseleccionada |
+| Validador de columna de la grilla | `fn(item, validator, value, record)`, al editar; `false` rechaza el valor |
+| Función de cambio de columna de la grilla | `fn(item, view, form, grid)`, después de editar |
+| Handler de proceso manual | `handler(params, standardWindow)`, con `this = params` |
+
+**`onProcess`.** Como en Classic, la función decide llamando a una de sus dos funciones, en el momento o más tarde
+(después de un `confirm`, o en un callback del servidor):
+
+- `actionHandlerCall()` ejecuta el proceso como lo haría la ejecución estándar (con el valor del botón pulsado), y
+  el diálogo muestra su resultado;
+- `clientSideValidationFail()` detiene: no se ejecuta nada, no se agrega ningún mensaje (muestre el suyo, si
+  corresponde) y el diálogo queda abierto.
+
+Una función que no llama a ninguna de las dos deja la ejecución pendiente, como en Classic.
+
+**Procesos manuales.** El handler se ejecuta sin diálogo de parámetros. `params` tiene `processId`, `windowId`,
+`windowTitle`, `uiPattern`, `actionHandler` y `button.contextView` / `processOwnerView` (la solapa desde la que se
+lanzó, con `getContextInfo()`, `viewGrid.getSelectedRecords()`, `viewGrid.refreshGrid()` y
+`messageBar.setMessage(...)`, que se muestra como una notificación de la ventana). `standardWindow` tiene
+`openProcess(...)`, `view`, `activeView` y `getProcessOwnerView(processId)`. Un handler `async` se espera.
+
+**Varias funciones de cambio para un parámetro.** `OB.OnChangeRegistry.register(processId, '<nombre de columna>',
+fn, id)` agrega funciones de cambio a un parámetro de un proceso, además de la que nombra el Diccionario de la
+Aplicación, como en Classic: se ejecutan en orden ascendente de `fn.sort` (100 si no se indica), la función del
+diccionario participa como `'default'` con sort 50, y una que devuelve `false` detiene el resto. Regístrelas desde
+el archivo de módulo.
+
+**Funciones escritas con los argumentos de la nueva UI.** Una función marcada como
+`OB.NewUI.newUiSignature(fn)` recibe los argumentos de los [campos de metadatos](#the-metadata-fields-where-the-migrated-code-goes)
+(`(process, view)` para `onLoad` y `onProcess`, `(grid, view, parameters)` para `onGridLoad`) aunque se vincule por
+su nombre de Classic. No la necesita para código que viene de un archivo de Classic. Un hook **sin nombre de
+Classic** se puede definir por identificador, con los argumentos de la nueva UI:
+`OB.NewUI.processes['<id del proceso>'].onLoad = (process, view) => { … }` u
+`OB.NewUI.parameters['<id del parámetro>'].onGridLoad = (grid, view) => { … }`.
 
 ---
 
 ## Qué puede hacer la nueva UI { #what-the-new-ui-can-do }
 
-Esta sección describe las capacidades disponibles para los scripts migrados — el **qué**, el **por qué** y
-**cómo se usan** — sin entrar en cómo se implementan internamente. Si un script toca algo que la nueva UI
-no implementa, lanza un error claro `"<api> is not implemented yet"` en lugar de fallar silenciosamente,
-de modo que las carencias afloran durante la migración en lugar de en producción.
+| Capacidad | Qué ofrece a los scripts migrados |
+| --------- | --------------------------------- |
+| **El objeto `view`** | Replica el `OBStandardView` de Classic. El contexto (`view.theForm`, `view.messageBar`, `view.getContextInfo()`, `view.parentWindow`, `view.sourceView`, `view.processDefinition`, …) siempre está disponible; los métodos de acción (`view.refresh()`, `view.openProcess(...)`, `view.fireOnPause(...)`, los botones del pie y su `action`, el botón OK), dentro de los hooks que los necesitan. |
+| **`form` e `item`** | `form.getItem(name)`, `form.getValue(name)`, `form.getValues()` (por nombre de columna, como Classic), `form.getField(...)` / `getFields()`. Items: `getValue()` / `setValue(v)`, `getElementValue()`, `show()` / `hide()` / `isVisible()`, `setRequired(bool)` / `setDisabled(bool)`, `title` / `setTitle(text)`, `valueMap` / `setValueMap(map)` / `getValueMap()`, `setValueFromRecord({ id, _identifier })`, `setValueProgrammatically(v)`, `clearValue()`. `item.name` es el **nombre de columna**. Un item es el mismo objeto en todos los hooks del diálogo, así que una propiedad que le asigne se conserva. Los parámetros numéricos devuelven `number` reales. |
+| **Grillas insertadas** | Selección (`getSelectedRecords`, `getSelectedRecord`, `selectedIds`, `selectRecord`, …), filas (`getRecord`, `grid.data` con `getLength()`, `get(i)`, `getRange(start, end)` — un rango que pasa las filas cargadas pide la página siguiente), valores de edición (`setEditValue`, `getEditValues`, `getEditedCell`), `refreshGrid()`, `setCriteria(...)`, `disable()` / `enable()`, `show()` / `hide()`, botones por fila (`setRowActions`) y `fireOnPause`. Una propiedad que asigne a una grilla se conserva entre sus usos. |
+| **Llamadas al servidor** | `OB.RemoteCallManager.call(handler, data, params, callback)` con el callback de Classic, `OB.Datasource.create(...).fetchData(...)` y las funciones `callAction`, `callDatasource`, `callServlet`. |
+| **Diálogos y aviso de espera** | `isc.confirm` / `ask` / `warn` / `say` con el callback de Classic (o como promesas); `isc.showPrompt(text)` / `isc.clearPrompt()` mientras se espera al servidor. |
+| **Barra de mensajes del diálogo** | `view.messageBar.setMessage(type, title, text, actions?)` con `isc.OBMessageBar.TYPE_*` / `OB.MessageBar.TYPE_*`. |
+| **Procesos anidados** | `view.openProcess(params)` abre otro diálogo de proceso encima; el `onRefresh` del padre se ejecuta cuando se cierra. |
+| **El espacio de nombres `OB`** | `OB.I18N.getLabel`, `OB.PropertyStore`, `OB.Format`, `OB.Utilities.Number.JSToOBMasked`, `OB.Utilities.Action.set/execute/executeJSON`, `OB.Utilities.encodeXMLEscape`, `OB.Utilities.getLocationUrlWithoutFragment`, `OB.Application.contextUrl`, `OB.Constants`, `OB.User`, `OB.OnChangeRegistry`. |
+| **Utilidades de `isc`** | `isc.isA.*`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`. |
+| **Aritmética decimal** | El `BigDecimal` de Classic (`add`, `subtract`, `multiply`, `divide`, `compareTo`, `setScale`, …). Nunca reescriba cálculos de importes con `Number` / `parseFloat`. |
+| **Formularios en popup** | `openDynamicForm({ title, fields })` abre un formulario con campos de texto y casillas y devuelve los valores, o `null` si se cancela. |
+| **Resultados propios de la nueva UI** | Un `onLoad` puede devolver un mapa de valores a asignar; un `onProcess` puede devolver `{ type: 'openUrl', url, … }` para abrir una página (`refreshOnClose: true` refresca la solapa de origen cuando se cierra esa ventana) o `{ type: 'directExecute' }`. |
 
-### El contrato del modelo de ejecución que debe respetar { #the-execution-model-contract-you-must-respect }
+Lo que la nueva UI no implementa lanza `"<api> is not implemented yet"` en lugar de fallar en silencio.
+
+## Diferencias con Classic { #differences-with-classic }
+
+| Aspecto | Classic | Nueva UI |
+| ------- | ------- | -------- |
+| Carga | los archivos del módulo se cargan una vez, sobre un único `OB` global | los archivos `newui/` se ejecutan en cada apertura de un diálogo, sobre el `OB` de ese diálogo |
+| SmartClient | clases, popups, formularios, componentes de celda | no disponible (consulte el [Paso 3](#step-3-remove-the-smartclient-code)) |
+| Arreglos y textos | métodos de SmartClient en todos los arreglos y textos | solo métodos nativos |
+| Mensajes | HTML con `onclick` en línea | solo etiquetas de formato; enlaces como acciones del mensaje |
+| Cambio de un parámetro de texto | se dispara al salir del campo | se dispara mientras se escribe, tras una pausa breve |
+| Personalizaciones de ventanas | cambios de campos, botones de la barra de herramientas y visualizaciones de ventanas | no las cubre esta guía: se aplica solo al JavaScript de los Procesos definidos |
+
+---
+
+## Los campos de metadatos (dónde va el código migrado) { #the-metadata-fields-where-the-migrated-code-goes }
+
+La alternativa a un archivo de módulo: el código va en siete columnas `EM_ETMETA_*` del proceso y de sus
+parámetros, escrito con los **argumentos de la nueva UI** (no los de Classic). Un campo con código tiene prioridad
+sobre el archivo de módulo para su hook, así que los campos también sirven para sobrescribir o revertir un hook
+sin publicar el módulo. No pueden contener las funciones de selección, validador y cambio de columna de las
+grillas ni el handler de un proceso manual: esas solo se vinculan desde archivos de módulo.
+
+!!! tip "Exportar los campos"
+    Los valores de los campos son datos del Diccionario de la Aplicación: expórtelos con el módulo dueño del
+    proceso (o una plantilla) para que lleguen a otros entornos.
+
+### El contrato del modelo de ejecución de los campos { #the-execution-model-contract-of-the-fields }
 
 Unas pocas reglas rigen cada campo. Un cuerpo que las incumpla no se ejecutará:
 
@@ -94,41 +348,6 @@ Unas pocas reglas rigen cada campo. Un cuerpo que las incumpla no se ejecutará:
   parámetro se ejecuta solo ante un cambio genuino del usuario, nunca mientras el diálogo siembra sus
   valores iniciales o por defecto. Coloque el cómputo de tiempo de carga en `em_etmeta_onload`, no en
   `em_etmeta_on_parameter_change`.
-
-### Catálogo de capacidades { #capability-catalog }
-
-| Capacidad | Qué aporta a los scripts migrados |
-| --------- | --------------------------------- |
-| **El objeto `view`** | Refleja el `OBStandardView` de Classic. El contexto de solo lectura (`view.theForm`, `view.messageBar`, `view.getContextInfo()`, `view.selectedRecords`, `view.tabId`, …) está siempre disponible; los métodos de acción (`view.refresh()`, `view.openProcess(...)`, `view.executeProcess()`, los botones del pie, el botón OK) están disponibles dentro de los hooks que los necesitan. |
-| **Proxies `form`, `item`** | `view.theForm.getItem(name)` y métodos de campo: `getValue()` / `setValue(v)`, `show()` / `hide()` / `isVisible()`, `setRequired(bool)` / `setDisabled(bool)`, `setTitle(text)`, `setValueMap(map)` / `getValueMap()`, `setValueFromRecord({ id, _identifier })`, y más. Los parámetros numéricos devuelven `number`s reales, de modo que las comparaciones de Classic siguen funcionando. |
-| **Proxy `grid`** | Para grillas insertadas (Window-Reference / Pick&Execute): selección (`getSelectedRecords`, `selectRecord`, …), lecturas de filas, valores de edición (`setEditValue`, `getEditValues`), visibilidad (`show()` / `hide()`), botones de acción por fila, y hooks de tiempo de ejecución registrados desde `onGridLoad` (`onRecordChange`, `onSelectionToggle`, `setColumnOnChange`, `setColumnValidator`, `fireOnPause`). Dentro de `onGridLoad` la grilla se recibe como el argumento `grid`; desde cualquier otro hook (`onLoad`, `onProcess`, `onRefresh`, el `onChange` de un parámetro) se accede al mismo handle mediante `view.theForm.getItem(name).canvas.viewGrid`. |
-| **Ejecución en el servidor — `view.executeProcess()`** | El equivalente en la nueva UI del `actionHandlerCall()` de Classic. Construye el payload de ejecución estándar y lo envía a la clase Java configurada del proceso. Úselo en `onProcess` en lugar de construir un payload a mano. |
-| **Funciones auxiliares HTTP** | `callAction(handler, payload)`, `callDatasource(entity, payload)`, `callServlet(path, payload)` — POST a handlers/datasources del backend con autenticación y CSRF gestionados automáticamente. |
-| **Diálogos modales** | `confirm` / `warn` / `say` (e `isc.confirm` / `ask` / `warn` / `say`). Basados en Promesas y también aceptan la forma de callback de Classic. |
-| **Barra de mensajes dentro del diálogo** | `view.messageBar.setMessage(severity, title, text, actions?)` y `view.messageBar.hide()`, con severidades `OB.MessageBar.TYPE_*` / `isc.OBMessageBar.TYPE_*`. Los enlaces clicables deben expresarse como un array estructurado `actions`, no como HTML `<a onclick>` en línea. |
-| **Procesos anidados** | `view.openProcess(params)` (y `view.standardWindow.openProcess(...)`) superpone otro diálogo de proceso encima; el `onRefresh` del padre se dispara cuando el proceso hijo se cierra. |
-| **El shim `OB.*`** | Un espacio de nombres `OB` compartido que refleja los globales de Classic: `OB.I18N.getLabel`, `OB.Format.*`, `OB.Utilities.Number.JSToOBMasked`, `OB.Utilities.Action.set/execute/executeJSON`, `OB.PropertyStore`, `OB.RemoteCallManager.call` (adaptador callback↔Promise), `OB.Datasource.create`, `OB.Constants`, constantes de severidad. |
-| **Aritmética decimal — `BigDecimal`** | El `BigDecimal` de Classic se inyecta como global, de modo que los cálculos monetarios (`add`, `subtract`, `multiply`, `divide`, `compareTo`, `setScale`, …) se migran textualmente. **Nunca** reescriba los cálculos monetarios con `Number` / `parseFloat`, que generan deriva y rompen la paridad con el servidor. |
-| **Despachador de action-JSON** | `OB.Utilities.Action.executeJSON(actions)` despacha un array `responseActions` del backend (barra de mensajes, toast, navegar a una solapa, refrescar grilla, descargar/visualizar informe, …). |
-| **Componente de UI personalizado** | Cuando se establece la marca de componente personalizado del proceso, `onLoad` devuelve un *esquema* de UI y el diálogo renderiza un componente a medida en lugar del formulario de parámetros estándar. |
-
-### Qué no se admite (aún) { #what-is-not-yet-supported }
-
-La nueva UI es genérica y controlada por metadatos, **sin tratamientos especiales por proceso**. Un conjunto
-de mecanismos de Classic están intencionadamente modificados o no se admiten:
-
-- **El HTML con onclick en línea en los mensajes** no está permitido. El texto de los mensajes se sanea
-  (solo etiquetas de formato); use el array estructurado `actions` para los elementos clicables.
-- **Las primitivas de UI de SmartClient** (`isc.ClassFactory.defineClass`, `isc.DynamicForm`,
-  `isc.OBPopup`, …) no están disponibles. Sus equivalentes son los declarativos `grid.setRowActions(...)`
-  y `openDynamicForm({ fields })`.
-- **Cualquier cosa que la plataforma no implemente** lanza `"<api> is not implemented yet"`. Si encuentra
-  ese error durante la validación, es una carencia de capacidad que debe **notificar** (consulte
-  [Notificar problemas](#reporting-issues)) — no algo que deba sortear en su entorno.
-
----
-
-## Los campos de metadatos (dónde va el código migrado) { #the-metadata-fields-where-the-migrated-code-goes }
 
 Siete columnas personalizadas contienen el código migrado. Cinco pertenecen al **proceso** (cuatro hooks
 más una marca de renderizado), y dos a cada **parámetro**. Introduzca el JavaScript migrado en el
@@ -308,166 +527,52 @@ return { PAID_FULLY, remaining };
 
 !!! warning "Un componente personalizado requiere la intervención del equipo de plataforma"
     Establecer esta marca en **Sí** **no** es una migración que usted pueda completar rellenando campos.
-    Un componente personalizado es código real que debe añadirse a la nueva UI para ese proceso concreto,
-    y usted **no** dispone de acceso al código fuente de la nueva UI. Si un proceso realmente necesita un
+    Un componente personalizado es código real que debe añadirse a la propia nueva UI para ese proceso
+    concreto. Si un proceso realmente necesita un
     componente personalizado, **comuníquese con el equipo de plataforma** para que lo construya. Para
     todos los demás procesos, deje esta marca en **No** y realice la migración utilizando los campos
     estándar descritos arriba.
 
 ---
 
-## Migrar con el "New UI Migrations" Team { #migrating-with-the-new-ui-migrations-team }
+## Migrar con un asistente de IA { #migrating-with-an-ai-assistant }
 
-Usted puede migrar todos los procesos **a mano** siguiendo esta guía. El **"New UI Migrations" Team** es
-una herramienta **opcional** que el equipo de Etendo construyó y usó internamente para acelerar el
-trabajo; **su uso no tiene soporte**. Traduce un archivo JavaScript de un Proceso definido de Classic a
-las columnas de metadatos descritas arriba, usando sus agentes de migración. Descárguelo desde
-[Descargas](#downloads) y cargue sus archivos en su asistente de IA. Se usó con **Claude Code**, pero los
-agentes y el skill son Markdown plano que **funciona con cualquier asistente de IA**. Interactúe con él
-**en español** (al menos el primer mensaje), como se muestra en los
-pasos a continuación.
+El **skill de migración** empaqueta esta guía como instrucciones para un asistente de IA: dado un archivo de
+JavaScript de Classic de un Proceso definido, escribe el archivo de módulo de la nueva UI (el archivo `newui/` y el
+`manifest.json`), reemplaza el código de SmartClient, señala lo que la nueva UI no ofrece y le entrega una lista de
+pruebas manuales.
 
-### Descargas { #downloads }
+[:material-download: Descargar el skill de migración (.zip)](../../../assets/user-guide/newui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
 
-Los agentes de migración y el skill de arquitectura y migración están disponibles como una única descarga:
+El zip contiene una carpeta, `migrate-classic-js-to-new-ui/`, con un archivo `SKILL.md`:
 
-[:material-download: Descargar los agentes de migración y el skill (.zip)](../../../assets/user-guide/newui/how-to-guides/new-ui-migrations-team.zip)
+- **Claude Code:** copie la carpeta en `.claude/skills/` de su proyecto (o en `~/.claude/skills/` para todos los
+  proyectos) y pida, por ejemplo, *"Migrate `modules/com.acme.sales/web/com.acme.sales/js/acme-invoice.js` to the
+  New UI"*.
+- **Cualquier otro asistente:** `SKILL.md` es Markdown plano. Cárguelo como instrucción del proyecto, como prompt
+  personalizado o como primer mensaje de la conversación, y luego pida la migración.
 
-El zip contiene cuatro archivos Markdown:
-
-- **`faro.md`** — el agente coordinador, que valida la solicitud y despacha el trabajo.
-- **`babel.md`** — el agente migrador/desarrollador, que analiza el JavaScript de Classic y genera el
-  código migrado por columna de metadatos.
-- **`sello.md`** — el agente de QA, que guía la validación manual contra una lista de verificación de
-  pruebas.
-- **`new-ui-js-migration-guide.md`** — el **skill**: la referencia autoritativa de arquitectura y
-  migración. Es la fuente de verdad de cada API admitida, firma y regla de migración.
-
-Cargue estos archivos Markdown en su asistente de IA. Internamente, el equipo de Etendo usó **Claude
-Code**, pero los archivos son **agnósticos de herramienta**, de modo que funcionan con cualquier asistente de IA.
-
-!!! warning "El tooling de agentes no tiene soporte"
-    El uso del **"New UI Migrations" Team** es **opcional y no tiene soporte**. No se da soporte a los
-    problemas derivados del uso de los agentes en sí. Las carencias de capacidad de la plataforma y los
-    errores del sustrato se siguen notificando y recibiendo soporte de la forma habitual (consulte
-    [Notificar problemas](#reporting-issues)).
-
-!!! note "Migrar a mano"
-    Los pasos 4 a 6 también se aplican a usted: sustituya sus propios cuerpos migrados por los bloques de
-    código etiquetados del equipo, y derive su propio plan de pruebas manual en lugar de la lista de
-    verificación del equipo.
-
-### Qué hace — y qué no hace — el equipo { #what-the-team-does-and-does-not-do }
-
-**El equipo hace:** lee el archivo `.js` de Classic y los metadatos del proceso; comprueba la viabilidad
-contra el skill de arquitectura y migración (consulte [Descargas](#downloads)); genera el código migrado
-para cada columna como una arrow function simple; autocomprueba que cada cuerpo compila; y entrega una
-salida por columna lista para pegar, junto con una lista de verificación de pruebas manuales.
-
-**El equipo nunca:** pega el código en la UI por usted (eso lo hace usted); cambia el código fuente de la
-aplicación; hace commit o push de nada; ni inventa soporte de plataforma que no existe. Si un proceso usa
-algo que la nueva UI no puede hacer, el equipo **se detiene y notifica la carencia** en lugar de producir
-código que parece migrado pero falla.
-
-!!! warning "Valide antes de considerar la migración terminada"
-    La salida del equipo es un **borrador a verificar**, no un resultado terminado. Puede malinterpretar
-    un caso límite o un patrón idiomático de Classic. Ejecute siempre la lista de verificación manual
-    antes de considerar la migración terminada, y [notifique](#reporting-issues) cualquier cosa que falle.
-
-**Paso 1 — Identificar las entradas**
-
-Reúna dos entradas:
-
-1. **La ruta al archivo `.js` de Classic** del Proceso definido (el archivo que contiene su JavaScript
-   personalizado).
-2. **El id del proceso** — el `obuiapp_process_id` de 32 caracteres del Proceso definido. Puede leerlo
-   desde el registro de la ventana **Process Definition**, o desde la URL/ayuda de ese registro.
-
-**Paso 2 — Activar el equipo**
-
-El agente de migración del equipo solo actúa cuando su mensaje coincide con su plantilla de activación
-**exactamente** (las comillas pueden ser simples o dobles). Envíele, en español, la ruta del archivo y el
-id del proceso:
-
-```text
-Quiero migrar el javascript del proceso definido. El path del archivo original es '<path>' y el id del proceso es '<process-id>'.
-```
-
-Por ejemplo:
-
-```text
-Quiero migrar el javascript del proceso definido. El path del archivo original es 'modules/com.example.payments/web/js/ob-myprocess.js' y el id del proceso es '9BED7889E1034FE68BD85D5D16857320'.
-```
-
-Si el mensaje no coincide con la plantilla, el equipo no actuará — simplemente reformulará la plantilla
-que usted debe usar.
-
-**Paso 3 — Revisar la salida del equipo**
-
-El equipo devuelve, en español para los entregables:
-
-- Un **informe de cobertura**: una tabla que clasifica cada API de Classic que el archivo usa como
-  *admitida*, *de mejor esfuerzo* o *no admitida*. **Si algo no está admitido, el equipo se detiene aquí**
-  y explica exactamente qué le falta a la nueva UI — eso es una carencia que debe notificarse, no
-  sortearse.
-- El **código migrado por columna**, cada uno en su propio bloque de código, claramente etiquetado con la
-  columna a la que va. Las columnas sin código se marcan como **"LEAVE EMPTY"**.
-- Una lista de **advertencias** (código muerto eliminado, notas de clonación, diferencias semánticas).
-- Una **lista de verificación de pruebas manuales** — los pasos concretos que usted debe ejecutar para
-  confirmar la paridad.
-
-Lea el informe de cobertura y las advertencias antes de pegar nada. Le indican qué esperar y qué probar.
-
-!!! note "Los pasos 4 a 6 se aplican en ambos casos"
-    Tanto si utilizó el equipo como si migró a mano, siga los pasos 4 a 6 tal como están escritos: pegue
-    su código migrado, valídelo manualmente y notifique cualquier problema.
-
-**Paso 4 — Pegar el código en los campos**
-
-Para cada bloque etiquetado, copie el cuerpo en el campo correspondiente de la ventana **Process
-Definition** (o su solapa **Parameters**), siguiendo [Los campos de metadatos](#the-metadata-fields-where-the-migrated-code-goes).
-Pegue solo el código migrado — el que entregó el equipo o el suyo propio — exactamente como corresponda,
-en la columna indicada. Guarde el registro.
-
-!!! danger "Haga coincidir el campo con la columna"
-    Pegar un cuerpo `onProcess` en el campo `onLoad` (o un hook de parámetro en el parámetro equivocado)
-    producirá un comportamiento incorrecto difícil de diagnosticar. Compruebe dos veces la etiqueta de
-    cada bloque contra el campo que está editando.
-
-**Paso 5 — Validar manualmente**
-
-Abra el diálogo del proceso en la nueva UI y ejecute cada elemento de su plan de pruebas manual (la lista
-de verificación del equipo, o su propio plan si migró a mano): confirme que el diálogo se abre
-correctamente, que el sembrado/ocultamiento de `onLoad` ocurrió, que cada `onChange` reacciona como en
-Classic, que las grillas cargan y validan como se espera, y que la ejecución devuelve el mismo resultado
-que Classic. Compare lado a lado con el diálogo de Classic siempre que sea posible.
-
-**Paso 6 — Notificar problemas (no corregir)**
-
-Si una prueba falla — un hook no se dispara, un valor es incorrecto, o aparece un error
-`"… is not implemented yet"` — **notifíquelo**. Describa el síntoma con precisión (qué proceso, qué hook,
-qué hizo, qué esperaba, qué ocurrió) e incluya cualquier texto de error. Si activó el **"New UI
-Migrations" Team**, dígale `"el test X falló: <síntoma>"` y reanalizará y reemitirá los campos corregidos
-para ese proceso.
-
-**No** intente parchear la nueva UI en su entorno. Las carencias de capacidad y los errores del sustrato
-son resueltos por el equipo de plataforma; su contribución es un informe claro y reproducible.
+!!! warning "Revise lo que escribe el asistente"
+    El skill es una ayuda, no una herramienta con soporte: su resultado es un **borrador a verificar**. Lea el
+    archivo que escribe, ejecute la [revisión](#step-4-check-the-file) y todos los puntos de su lista de pruebas
+    manuales, y [notifique](#reporting-issues) lo que no se comporte como en Classic. No se da soporte a problemas
+    del propio asistente.
 
 ---
 
 ## Notificar problemas { #reporting-issues }
 
-Como usted no tiene acceso al código fuente de la nueva UI, un buen informe es lo más valioso que puede
-producir cuando una migración no se comporta como Classic. Incluya:
+Un buen informe es lo más valioso que puede producir cuando una migración no se comporta como en Classic. Incluya:
 
 - **El proceso** — nombre y `obuiapp_process_id`.
-- **El hook / campo** involucrado (`onLoad`, `onProcess`, el `onChange` de un parámetro específico, etc.).
-- **Pasos para reproducir** — exactamente lo que hizo en el diálogo.
-- **Esperado vs real** — qué hace Classic frente a qué hace la nueva UI.
+- **La función** involucrada (`onLoad`, `onProcess`, el `onChange` de un parámetro, una función de grilla, un
+  handler manual) y si está en un archivo de módulo o en un campo de metadatos.
+- **Pasos para reproducirlo** — exactamente qué hizo en el diálogo.
+- **Esperado frente a real** — qué hace Classic y qué hace la nueva UI.
 - **Cualquier texto de error** mostrado en el diálogo o en la consola del navegador (especialmente
-  `"<api> is not implemented yet"`, que nombra la capacidad faltante).
-- **El cuerpo migrado relevante** que pegó, y el informe de cobertura si activó el **"New UI Migrations"
-  Team**.
+  `"<api> is not implemented yet"`, que nombra la capacidad que falta), y las líneas del `inventory` de las APIs
+  que usa.
+- **El código migrado** de esa función.
 
 ---
 This work is licensed under :material-creative-commons: :fontawesome-brands-creative-commons-by: :fontawesome-brands-creative-commons-sa: [ CC BY-SA 2.5 ES](https://creativecommons.org/licenses/by-sa/2.5/es/){target="_blank"} by [Futit Services S.L](https://etendo.software){target="_blank"}.
