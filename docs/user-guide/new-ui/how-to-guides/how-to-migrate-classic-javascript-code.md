@@ -114,11 +114,15 @@ modules/com.acme.sales/web/com.acme.sales/
 - Files of a module run after those of the modules it depends on, so a module can redefine a function of a module
   it depends on, as in Classic.
 
-### Step 2 — Copy the functions with their Classic names
+### Step 2 — Adapt the functions, keeping their Classic names { #step-2-copy-the-functions-with-their-classic-names }
 
-Copy into the New UI file the functions the Application Dictionary names, and the helpers and constants they use.
+Write in the New UI file the functions the Application Dictionary names, and the helpers and constants they use.
 **Keep their names, their arguments and their use of `this`**: the new UI calls them as Classic does (see
-[Calling conventions](#calling-conventions)).
+[Calling conventions](#calling-conventions)). The goal is the same behavior, not the same text: keep the Classic code
+where the new UI supports it and rewrite the rest so that it has the same effect on the dialog.
+
+The Classic file stays as it is, because Classic keeps loading it: each customization ends up with **two files**,
+`js/` for Classic and `newui/` for the new UI, and a later change of behavior is made in both.
 
 ```javascript
 // newui/acme-invoice.js

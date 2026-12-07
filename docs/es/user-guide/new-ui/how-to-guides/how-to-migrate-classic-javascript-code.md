@@ -115,11 +115,17 @@ modules/com.acme.sales/web/com.acme.sales/
 - Los archivos de un módulo se ejecutan después de los de los módulos de los que depende, así que un módulo puede
   redefinir una función de un módulo del que depende, como en Classic.
 
-### Paso 2 — Copiar las funciones con sus nombres de Classic { #step-2-copy-the-functions-with-their-classic-names }
+### Paso 2 — Adaptar las funciones, manteniendo sus nombres de Classic { #step-2-copy-the-functions-with-their-classic-names }
 
-Copie en el archivo de la nueva UI las funciones que nombra el Diccionario de la Aplicación, y las funciones
+Escriba en el archivo de la nueva UI las funciones que nombra el Diccionario de la Aplicación, y las funciones
 auxiliares y constantes que usan. **Mantenga sus nombres, sus argumentos y su uso de `this`**: la nueva UI las
-llama como lo hace Classic (consulte [Convenciones de llamada](#calling-conventions)).
+llama como lo hace Classic (consulte [Convenciones de llamada](#calling-conventions)). El objetivo es el mismo
+comportamiento, no el mismo texto: conserve el código de Classic donde la nueva UI lo admite y reescriba el resto
+para que tenga el mismo efecto en el diálogo.
+
+El archivo de Classic queda como está, porque Classic lo sigue cargando: cada personalización termina con **dos
+archivos**, `js/` para Classic y `newui/` para la nueva UI, y un cambio posterior de comportamiento se hace en los
+dos.
 
 ```javascript
 // newui/acme-invoice.js
