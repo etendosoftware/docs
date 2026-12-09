@@ -111,6 +111,8 @@ modules/com.acme.sales/web/com.acme.sales/
 ```
 
 - Solo se aceptan nombres de archivo `.js` simples (sin carpetas ni `..`).
+- Un módulo cuyos procesos muestran un popup propio también lista sus hojas de estilo:
+  `"styles": ["acme-scanner.css"]` (consulte [Popups propios: componentes de módulo](#popups-of-your-own-module-components)).
 - Classic nunca carga `newui/`, y la nueva UI nunca carga `js/`.
 - Los archivos de un módulo se ejecutan después de los de los módulos de los que depende, así que un módulo puede
   redefinir una función de un módulo del que depende, como en Classic.
@@ -165,8 +167,9 @@ La nueva UI no ejecuta SmartClient. Tres tipos de código de Classic necesitan u
    `isc.DynamicForm`, `isc.OBGrid`, …) no se pueden ejecutar. Un archivo que los define en su nivel superior **no
    carga**, y todos los procesos del archivo quedan sin sus funciones (la nueva UI le indica al administrador qué
    archivo falló). Manténgalos solo en el archivo de Classic y use los equivalentes de la nueva UI:
-   `openDynamicForm({ title, fields })` para un formulario en un popup, `grid.setRowActions(...)` para botones en
-   una fila de la grilla.
+   `openDynamicForm({ title, fields })` para un formulario de campos simples en un popup,
+   `grid.setRowActions(...)` para botones en una fila de la grilla y un
+   [componente de módulo](#popups-of-your-own-module-components) para un popup con diseño o comportamiento propios.
 2. **Los miembros de `isc`** que ofrece la nueva UI son `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
    `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt` e
    `isc.clearPrompt`. Cualquier otro miembro es `undefined`.
@@ -270,10 +273,13 @@ La nueva UI llama a cada función **como lo hace Classic**, según cómo se vinc
 Una función que no llama a ninguna de las dos deja la ejecución pendiente, como en Classic.
 
 **Procesos manuales.** El handler se ejecuta sin diálogo de parámetros. `params` tiene `processId`, `windowId`,
-`windowTitle`, `uiPattern`, `actionHandler` y `button.contextView` / `processOwnerView` (la solapa desde la que se
-lanzó, con `getContextInfo()`, `viewGrid.getSelectedRecords()`, `viewGrid.refreshGrid()` y
+`windowTitle`, `uiPattern`, `actionHandler`, `button.closeProcessPopup()` (recarga la solapa) y
+`button.contextView` / `processOwnerView` (la solapa desde la que se lanzó, con `tabId`, `getContextInfo()`,
+`viewGrid.getSelectedRecords()`, `viewGrid.refreshGrid()`, `refresh()`, `parentView.refresh()` y
 `messageBar.setMessage(...)`, que se muestra como una notificación de la ventana). `standardWindow` tiene
-`openProcess(...)`, `view`, `activeView` y `getProcessOwnerView(processId)`. Un handler `async` se espera.
+`openProcess(...)`, `view`, `activeView`, `getProcessOwnerView(processId)`, `getView(tabId)` y `refresh()`. Un
+handler `async` se espera: un handler que responde más tarde (después de un `confirm`, en un callback del servidor)
+**devuelve una promesa que se resuelve cuando termina**, para que sus mensajes lleguen a la ventana.
 
 **Varias funciones de cambio para un parámetro.** `OB.OnChangeRegistry.register(processId, '<nombre de columna>',
 fn, id)` agrega funciones de cambio a un parámetro de un proceso, además de la que nombra el Diccionario de la
@@ -291,6 +297,65 @@ Classic** se puede definir por identificador, con los argumentos de la nueva UI:
 
 ---
 
+## Popups propios: componentes de módulo { #popups-of-your-own-module-components }
+
+Cuando un proceso de Classic abre un popup propio (una subclase de `isc.OBPopup` con un escáner, un selector, una
+grilla a medida), la versión para la nueva UI es un **componente de módulo**: un componente de función de React
+escrito en la carpeta `newui/` de su módulo, como el popup de Classic está escrito en su carpeta `js/`. La nueva UI no
+necesita ningún cambio.
+
+```javascript
+OB.ACME = OB.ACME || {};
+OB.ACME.LABELS = {
+  en: { title: 'Scan products', done: 'Done', cancel: 'Cancel' },
+  es: { title: 'Escanear productos', done: 'Listo', cancel: 'Cancelar' }
+};
+
+// El componente. props.kit es la API de la nueva UI para componentes.
+OB.NewUI.components.register('ACME_Scanner', function (props) {
+  const { React, html, ui, labels } = props.kit;
+  const t = React.useMemo(() => labels(OB.ACME.LABELS), [props.kit]);
+  const [code, setCode] = React.useState('');
+  return html`<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-lg flex flex-col gap-4">
+      <h3 className="text-lg font-bold">${t('title')}</h3>
+      <${ui.FormInput} id="acme-code" label="Code" value=${code} onChange=${(e) => setCode(e.target.value)} />
+      <div className="flex justify-end gap-3">
+        <${ui.Button} variant="outlined" size="large" onClick=${() => props.onClose()}>${t('cancel')}</${ui.Button}>
+        <${ui.Button} variant="filled" size="large" onClick=${() => props.onClose({ code })}>${t('done')}</${ui.Button}>
+      </div>
+    </div>
+  </div>`;
+});
+
+// El handler de Classic del proceso manual lo abre y espera el resultado.
+OB.ACME.Process = OB.ACME.Process || {};
+OB.ACME.Process.scan = async function (params, view) {
+  const record = params.button.contextView.viewGrid.getSelectedRecords()[0];
+  const result = await openComponent('ACME_Scanner', { recordId: record.id });
+  if (result && result.code) {
+    params.button.contextView.refresh();
+  }
+};
+```
+
+- **`html`** escribe JSX como una cadena de plantilla, sin compilación: `<${ui.Button} onClick=${go}>OK</${ui.Button}>`.
+  Use los nombres de atributo de React (`className`, `htmlFor`) y ponga cada valor dentro de `${…}`.
+- **`openComponent(nombre, props)`** muestra el componente en el diálogo del proceso y se resuelve con el valor que el
+  componente pasa a `props.onClose(valor)`.
+- **El kit** (`props.kit`) ofrece React y sus hooks, `html`, las piezas de la nueva UI (`ui.Button`, `ui.FormInput`,
+  `ui.BarcodeInputRow`, `ui.ErrorAlert`, `ui.ConfirmDialog`, `ui.icons`…), `callAction`, `OB`, `labels(diccionario)`
+  (textos según el idioma del usuario), `notify({ type, title, text, link })` (la notificación de la ventana) y
+  `openTab(tabId, recordId)`.
+- **Estilos.** La nueva UI compila solo las clases de estilo que usa su propio código. Su módulo entrega el CSS de sus
+  componentes: genérelo con `scripts/ui-extensions/module-css.mjs` del repositorio de la nueva UI (compila las clases
+  que usan sus archivos con el tema de la nueva UI), o escriba CSS simple con nombres de clase prefijados por su
+  módulo, y liste los archivos en `"styles"` del manifiesto.
+- **Ejemplos.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
+  Process) y `com.etendoerp.etendorx` (selector del token de middleware) abren sus popups de esta forma.
+
+---
+
 ## Qué puede hacer la nueva UI { #what-the-new-ui-can-do }
 
 | Capacidad | Qué ofrece a los scripts migrados |
@@ -305,7 +370,8 @@ Classic** se puede definir por identificador, con los argumentos de la nueva UI:
 | **El espacio de nombres `OB`** | `OB.I18N.getLabel`, `OB.PropertyStore`, `OB.Format`, `OB.Utilities.Number.JSToOBMasked`, `OB.Utilities.Action.set/execute/executeJSON`, `OB.Utilities.encodeXMLEscape`, `OB.Utilities.getLocationUrlWithoutFragment`, `OB.Application.contextUrl`, `OB.Constants`, `OB.User`, `OB.OnChangeRegistry`. |
 | **Utilidades de `isc`** | `isc.isA.*`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`. |
 | **Aritmética decimal** | El `BigDecimal` de Classic (`add`, `subtract`, `multiply`, `divide`, `compareTo`, `setScale`, …). Nunca reescriba cálculos de importes con `Number` / `parseFloat`. |
-| **Formularios en popup** | `openDynamicForm({ title, fields })` abre un formulario con campos de texto y casillas y devuelve los valores, o `null` si se cancela. |
+| **Formularios en popup** | `openDynamicForm({ title, fields })` abre un formulario con campos de texto, casillas y listas y devuelve los valores, o `null` si se cancela. |
+| **Popups propios** | `OB.NewUI.components.register(nombre, Componente)` y `openComponent(nombre, props)`: un componente de React escrito en su módulo, con las piezas de la nueva UI ([componentes de módulo](#popups-of-your-own-module-components)). |
 | **Resultados propios de la nueva UI** | Un `onLoad` puede devolver un mapa de valores a asignar; un `onProcess` puede devolver `{ type: 'openUrl', url, … }` para abrir una página (`refreshOnClose: true` refresca la solapa de origen cuando se cierra esa ventana) o `{ type: 'directExecute' }`. |
 
 Lo que la nueva UI no implementa lanza `"<api> is not implemented yet"` en lugar de fallar en silencio.
@@ -315,7 +381,7 @@ Lo que la nueva UI no implementa lanza `"<api> is not implemented yet"` en lugar
 | Aspecto | Classic | Nueva UI |
 | ------- | ------- | -------- |
 | Carga | los archivos del módulo se cargan una vez, sobre un único `OB` global | los archivos `newui/` se ejecutan en cada apertura de un diálogo, sobre el `OB` de ese diálogo |
-| SmartClient | clases, popups, formularios, componentes de celda | no disponible (consulte el [Paso 3](#step-3-remove-the-smartclient-code)) |
+| SmartClient | clases, popups, formularios, componentes de celda | no disponible (consulte el [Paso 3](#step-3-remove-the-smartclient-code)); los popups propios son [componentes de módulo](#popups-of-your-own-module-components) |
 | Arreglos y textos | métodos de SmartClient en todos los arreglos y textos | solo métodos nativos |
 | Mensajes | HTML con `onclick` en línea | solo etiquetas de formato; enlaces como acciones del mensaje |
 | Cambio de un parámetro de texto | se dispara al salir del campo | se dispara mientras se escribe, tras una pausa breve |
@@ -368,7 +434,7 @@ el Diccionario de la Aplicación.
 | `em_etmeta_payscript_logic` | Process | ámbito de módulo compartido | cuerpo de módulo que termina en `return { … };` |
 | `em_etmeta_on_parameter_change` | Parameter | `onChange` | `(item, view, form, grid) => { … }` |
 | `em_etmeta_on_grid_load` | Parameter | `onGridLoad` | `(grid, view, parameters) => { … }` |
-| `em_etmeta_custom_component` | Process | marca de renderizado | booleano (Sí/No) |
+| `em_etmeta_custom_component` | Process | ya no se utiliza (vea [componentes de módulo](#popups-of-your-own-module-components)) | booleano (Sí/No) |
 
 !!! tip "Cualquier campo puede dejarse vacío"
     Un proceso rara vez usa los cinco hooks. Rellene solo los campos que correspondan a los hooks que el
@@ -516,28 +582,13 @@ return { PAID_FULLY, remaining };
 };
 ```
 
-**7. `em_etmeta_custom_component` — marca de componente personalizado**
+**7. `em_etmeta_custom_component` — ya no se utiliza**
 
 - **Entidad:** Process · **Tipo:** booleano (Sí/No).
-- **Propósito:** determina cómo se renderiza el diálogo del proceso:
-    - **No (false) — el caso normal.** El diálogo renderiza el **formulario estándar basado en metadatos**:
-      los parámetros del proceso, sus metadatos y los hooks de JavaScript migrados (`onLoad`, `onProcess`,
-      `onChange`, …) descritos en esta guía. Esto es lo que se utiliza para prácticamente todas las
-      migraciones.
-    - **Sí (true) — una UI a medida.** El diálogo **no** renderiza el formulario de parámetros estándar.
-      En su lugar, la nueva UI debe contener un **componente personalizado construido específicamente para
-      ese proceso**, y `onLoad` devuelve el esquema que lo gobierna. Esto refleja el comportamiento de
-      Classic, donde un proceso así también dispone de su propia UI construida a mano en lugar de un
-      diálogo de parámetros genérico. Se reserva para el caso poco frecuente de un proceso cuyo diálogo no
-      es una lista plana de campos (p. ej. un selector especializado).
-
-!!! warning "Un componente personalizado requiere la intervención del equipo de plataforma"
-    Establecer esta marca en **Sí** **no** es una migración que usted pueda completar rellenando campos.
-    Un componente personalizado es código real que debe añadirse a la propia nueva UI para ese proceso
-    concreto. Si un proceso realmente necesita un
-    componente personalizado, **comuníquese con el equipo de plataforma** para que lo construya. Para
-    todos los demás procesos, deje esta marca en **No** y realice la migración utilizando los campos
-    estándar descritos arriba.
+- La nueva UI ya no la lee. Un proceso cuyo diálogo no es una lista de parámetros muestra un
+  [componente de módulo](#popups-of-your-own-module-components) escrito en su propio módulo, que el código del
+  proceso abre con `openComponent`: no hace falta modificar la nueva UI ni la intervención del equipo de plataforma.
+  Deje la marca en **No**.
 
 ---
 

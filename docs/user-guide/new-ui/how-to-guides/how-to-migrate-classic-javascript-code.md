@@ -110,6 +110,8 @@ modules/com.acme.sales/web/com.acme.sales/
 ```
 
 - Only plain `.js` file names are accepted (no folders, no `..`).
+- A module whose processes show a popup of their own also lists its style sheets: `"styles": ["acme-scanner.css"]`
+  (see [Popups of your own: module components](#popups-of-your-own-module-components)).
 - Classic never loads `newui/`, and the new UI never loads `js/`.
 - Files of a module run after those of the modules it depends on, so a module can redefine a function of a module
   it depends on, as in Classic.
@@ -160,8 +162,9 @@ The new UI does not run SmartClient. Three kinds of Classic code need a change:
 1. **SmartClient classes, popups and forms** (`isc.ClassFactory.defineClass`, `isc.OBPopup`, `isc.DynamicForm`,
    `isc.OBGrid`, …) cannot run. A file that defines them at its top level **fails to load**, and every process of
    the file is left without its functions (the new UI tells the administrator which file failed). Keep them in
-   the Classic file only, and use the new UI equivalents: `openDynamicForm({ title, fields })` for a form in a
-   popup, `grid.setRowActions(...)` for buttons in a grid row.
+   the Classic file only, and use the new UI equivalents: `openDynamicForm({ title, fields })` for a form of plain
+   fields in a popup, `grid.setRowActions(...)` for buttons in a grid row, and a
+   [module component](#popups-of-your-own-module-components) for a popup with its own layout or behaviour.
 2. **The `isc` members** the new UI offers are `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
    `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt` and
    `isc.clearPrompt`. Any other member is `undefined`.
@@ -262,10 +265,13 @@ a `confirm`, or in a server callback):
 A function that calls neither leaves the execution pending, as in Classic.
 
 **Manual processes.** The handler runs with no parameter dialog. `params` has `processId`, `windowId`,
-`windowTitle`, `uiPattern`, `actionHandler` and `button.contextView` / `processOwnerView` (the launching tab,
-with `getContextInfo()`, `viewGrid.getSelectedRecords()`, `viewGrid.refreshGrid()` and `messageBar.setMessage(...)`,
-shown as a window notification). `standardWindow` has `openProcess(...)`, `view`, `activeView` and
-`getProcessOwnerView(processId)`. An `async` handler is awaited.
+`windowTitle`, `uiPattern`, `actionHandler`, `button.closeProcessPopup()` (reloads the tab) and
+`button.contextView` / `processOwnerView` (the launching tab, with `tabId`, `getContextInfo()`,
+`viewGrid.getSelectedRecords()`, `viewGrid.refreshGrid()`, `refresh()`, `parentView.refresh()` and
+`messageBar.setMessage(...)`, shown as a window notification). `standardWindow` has `openProcess(...)`, `view`,
+`activeView`, `getProcessOwnerView(processId)`, `getView(tabId)` and `refresh()`. An `async` handler is awaited: a
+handler that answers later (after a `confirm`, in a server callback) **returns a promise that settles when it is
+done**, so its messages still reach the window.
 
 **Several change functions for one parameter.** `OB.OnChangeRegistry.register(processId, '<column name>', fn, id)`
 adds change functions to a parameter of a process, besides the one the Application Dictionary names, as in
@@ -278,6 +284,64 @@ arguments of the [metadata fields](#the-metadata-fields-where-the-migrated-code-
 not need it for code that comes from a Classic file. A hook with **no Classic name** at all can be defined by
 identifier, with the New UI arguments: `OB.NewUI.processes['<process id>'].onLoad = (process, view) => { … }` or
 `OB.NewUI.parameters['<parameter id>'].onGridLoad = (grid, view) => { … }`.
+
+---
+
+## Popups of your own: module components
+
+When a Classic process opens a popup of its own (a subclass of `isc.OBPopup` with a scanner, a chooser, a custom
+grid), the new UI version is a **module component**: a React function component written in the `newui/` folder of
+your module, as the Classic popup is written in its `js/` folder. The new UI does not need any change.
+
+```javascript
+OB.ACME = OB.ACME || {};
+OB.ACME.LABELS = {
+  en: { title: 'Scan products', done: 'Done', cancel: 'Cancel' },
+  es: { title: 'Escanear productos', done: 'Listo', cancel: 'Cancelar' }
+};
+
+// The component. props.kit is the new UI API for components.
+OB.NewUI.components.register('ACME_Scanner', function (props) {
+  const { React, html, ui, labels } = props.kit;
+  const t = React.useMemo(() => labels(OB.ACME.LABELS), [props.kit]);
+  const [code, setCode] = React.useState('');
+  return html`<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-lg flex flex-col gap-4">
+      <h3 className="text-lg font-bold">${t('title')}</h3>
+      <${ui.FormInput} id="acme-code" label="Code" value=${code} onChange=${(e) => setCode(e.target.value)} />
+      <div className="flex justify-end gap-3">
+        <${ui.Button} variant="outlined" size="large" onClick=${() => props.onClose()}>${t('cancel')}</${ui.Button}>
+        <${ui.Button} variant="filled" size="large" onClick=${() => props.onClose({ code })}>${t('done')}</${ui.Button}>
+      </div>
+    </div>
+  </div>`;
+});
+
+// The Classic handler of the manual process opens it and awaits the result.
+OB.ACME.Process = OB.ACME.Process || {};
+OB.ACME.Process.scan = async function (params, view) {
+  const record = params.button.contextView.viewGrid.getSelectedRecords()[0];
+  const result = await openComponent('ACME_Scanner', { recordId: record.id });
+  if (result && result.code) {
+    params.button.contextView.refresh();
+  }
+};
+```
+
+- **`html`** writes JSX as a template string, without a build: `<${ui.Button} onClick=${go}>OK</${ui.Button}>`. Use
+  React attribute names (`className`, `htmlFor`) and put every value inside `${…}`.
+- **`openComponent(name, props)`** shows the component in the process dialog and resolves with the value the
+  component passes to `props.onClose(value)`.
+- **The kit** (`props.kit`) gives you React and its hooks, `html`, the new UI building blocks (`ui.Button`,
+  `ui.FormInput`, `ui.BarcodeInputRow`, `ui.ErrorAlert`, `ui.ConfirmDialog`, `ui.icons`…), `callAction`, `OB`,
+  `labels(dictionary)` (texts by the user's language), `notify({ type, title, text, link })` (the window
+  notification) and `openTab(tabId, recordId)`.
+- **Styles.** The new UI compiles only the style classes its own code uses. Your module ships the CSS of its
+  components: generate it with `scripts/ui-extensions/module-css.mjs` of the new UI repository (it compiles the
+  classes your files use with the new UI theme), or write plain CSS with class names prefixed by your module, and
+  list the files in `"styles"` of the manifest.
+- **Examples.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
+  Process) and `com.etendoerp.etendorx` (middleware token chooser) open their popups this way.
 
 ---
 
@@ -295,7 +359,8 @@ identifier, with the New UI arguments: `OB.NewUI.processes['<process id>'].onLoa
 | **The `OB` namespace** | `OB.I18N.getLabel`, `OB.PropertyStore`, `OB.Format`, `OB.Utilities.Number.JSToOBMasked`, `OB.Utilities.Action.set/execute/executeJSON`, `OB.Utilities.encodeXMLEscape`, `OB.Utilities.getLocationUrlWithoutFragment`, `OB.Application.contextUrl`, `OB.Constants`, `OB.User`, `OB.OnChangeRegistry`. |
 | **`isc` utilities** | `isc.isA.*`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`. |
 | **Decimal arithmetic** | The Classic `BigDecimal` (`add`, `subtract`, `multiply`, `divide`, `compareTo`, `setScale`, …). Never rewrite money math with `Number` / `parseFloat`. |
-| **Popup forms** | `openDynamicForm({ title, fields })` opens a form with text and check fields and returns the values, or `null` when cancelled. |
+| **Popup forms** | `openDynamicForm({ title, fields })` opens a form with text, check and list fields and returns the values, or `null` when cancelled. |
+| **Popups of your own** | `OB.NewUI.components.register(name, Component)` and `openComponent(name, props)`: a React component written in your module, with the new UI building blocks ([module components](#popups-of-your-own-module-components)). |
 | **New UI-only results** | An `onLoad` may return a map of values to set; an `onProcess` may return `{ type: 'openUrl', url, … }` to open a page (`refreshOnClose: true` refreshes the launching tab when that window closes) or `{ type: 'directExecute' }`. |
 
 Anything the new UI does not implement throws `"<api> is not implemented yet"` instead of failing silently.
@@ -305,7 +370,7 @@ Anything the new UI does not implement throws `"<api> is not implemented yet"` i
 | Area | Classic | New UI |
 | ---- | ------- | ------ |
 | Loading | the module files load once, on one global `OB` | the `newui/` files run once per dialog opening, on that dialog's `OB` |
-| SmartClient | classes, popups, forms, cell components | not available (see [Step 3](#step-3-remove-the-smartclient-code)) |
+| SmartClient | classes, popups, forms, cell components | not available (see [Step 3](#step-3-remove-the-smartclient-code)); popups of your own are [module components](#popups-of-your-own-module-components) |
 | Arrays and strings | SmartClient methods on every array and string | native methods only |
 | Messages | HTML with inline `onclick` | formatting tags only; links as message actions |
 | Text parameter change | fires when the field loses the focus | fires while typing, after a short pause |
@@ -356,7 +421,7 @@ Dictionary.
 | `em_etmeta_payscript_logic` | Process | shared module scope | module body ending in `return { … };` |
 | `em_etmeta_on_parameter_change` | Parameter | `onChange` | `(item, view, form, grid) => { … }` |
 | `em_etmeta_on_grid_load` | Parameter | `onGridLoad` | `(grid, view, parameters) => { … }` |
-| `em_etmeta_custom_component` | Process | rendering flag | boolean (Yes/No) |
+| `em_etmeta_custom_component` | Process | no longer used (see [module components](#popups-of-your-own-module-components)) | boolean (Yes/No) |
 
 !!! tip "Any field may be left empty"
     A process rarely uses all five hooks. Fill only the fields that correspond to hooks the Classic file
@@ -497,24 +562,13 @@ return { PAID_FULLY, remaining };
 };
 ```
 
-**7. `em_etmeta_custom_component` — custom-component flag**
+**7. `em_etmeta_custom_component` — no longer used**
 
 - **Entity:** Process · **Type:** boolean (Yes/No).
-- **Purpose:** selects how the process dialog is rendered:
-    - **No (false) — the normal case.** The dialog renders the **standard metadata-driven form**: the
-      process's parameters, their metadata, and the migrated JavaScript hooks (`onLoad`, `onProcess`,
-      `onChange`, …) described in this guide. This is what you use for virtually every migration.
-    - **Yes (true) — a bespoke UI.** The dialog does **not** render the standard parameter form.
-      Instead, the new UI must contain a **dedicated custom component built specifically for that
-      process**, and `onLoad` returns the schema that drives it. This mirrors Classic, where such a
-      process also has its own hand-built UI rather than a generic parameter dialog. It is reserved for
-      the rare process whose dialog is not a flat list of fields (e.g. a specialized picker).
-
-!!! warning "A custom component requires platform team involvement"
-    Setting this flag to **Yes** is **not** a migration you can complete by filling in fields. A custom
-    component is real code that must be added to the new UI itself for that specific process. If a process
-    genuinely needs a custom component, **contact the platform team** to have it built. For all other processes, leave this flag as **No**
-    and migrate using the standard fields above.
+- The new UI no longer reads it. A process whose dialog is not a list of parameters shows a
+  [module component](#popups-of-your-own-module-components) written in its own module, opened by the process code
+  with `openComponent`: no change to the new UI and no platform team involvement is needed. Leave the flag as
+  **No**.
 
 ---
 
