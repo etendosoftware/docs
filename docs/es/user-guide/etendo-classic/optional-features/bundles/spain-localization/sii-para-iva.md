@@ -499,7 +499,7 @@ Es posible rectificar una factura de venta dada de alta en SII de forma correcta
 La rectificación de facturas de venta se deben gestionar y dar de alta en SII bien sea "Por Diferencias" o "Por Sustitución", tal y como se explica a continuación:
 
 !!! tip
-    Como alternativa más rápida a crear manualmente la factura rectificativa, puede utilizar el proceso [Crear Rectificación](./funcionalidades-generales-para-sifs.md#crear-rectificacion). Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa **Factura Rectificativa**, con los mismos importes en signo contrario, lista para ajustar según el tipo de rectificación que corresponda.
+    Como alternativa más rápida a crear manualmente la factura rectificativa, puede utilizar el proceso [Crear Rectificación](./funcionalidades-generales-para-sifs.md#crear-rectificacion). Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa **Factura Rectificativa**, con los mismos importes en signo contrario. La nueva factura ya tiene informados la **Clave tipo factura** (Factura Rectificativa), el **Tipo rectificativa** (Por Diferencias) y el motivo de rectificación indicado en el proceso.
 
 **Por Diferencias**, en este caso se registra una factura de tipo "Reverse" por el importe negativo correspondiente.
 
@@ -509,7 +509,7 @@ En este caso, al registrar la factura rectificativa por diferencias, dentro del 
 
 - **Clave tipo factura** = Factura Rectificativa
 - **Tipo Rectificativa** = Por Diferencias
-- **Motivo de la rectificación** = R1...R4, a seleccionar por el usuario según el motivo de la rectificación.
+- **Motivo de la rectificación** = R1...R5, a seleccionar por el usuario según el motivo de la rectificación.
 
 Este tipo de facturas rectificativas se deben crear con documentos del tipo "Reverse" (por ejemplo: "Reverse Sales Invoice"), e importes negativos, tal y como se muestra en la pantalla. Etendo mostrará un error en caso contrario.
 
@@ -541,7 +541,7 @@ Posteriormente, se crea la nueva factura con los importes correctos y con los si
 - **Tipo de documento** = AR Invoice (no reverse)
 - **Clave tipo factura** = Factura Rectificativa
 - **Tipo Rectificativa** = Por Sustitución
-- **Motivo de la rectificación** = R1...R4, a seleccionar por el usuario según el motivo de la rectificación.
+- **Motivo de la rectificación** = R1...R5, a seleccionar por el usuario según el motivo de la rectificación.
 - **Fecha de operación** = fecha de operación de la factura original
 
 ![](../../../../../../assets/drive/rdC0SMKqwDEIs85X9vxqT-gH-nz2YhzthhfKlLB_r9C21y2DwmdHFH5IAjvQSuPjMhDh68W3XBvEA1suciw55sUz01nQtcCjXQLCPLy4GM79hmE-0TnTPJWtlT9wqsIQiSjLi7NSbJQYNjLoePI.png)
@@ -1454,7 +1454,7 @@ Clave tipo factura = Factura Rectificativa
 
 Tipo Rectificativa = Por Sustitución
 
-Motivo de la rectificación = R1...R4, a seleccionar por el usuario según el motivo de la rectificación.
+Motivo de la rectificación = R1...R5, a seleccionar por el usuario según el motivo de la rectificación.
 
 Fecha Factura: 01-03-2018
 
@@ -1474,7 +1474,7 @@ Al dar de Alta esa factura de anulación en SII, el fichero XML registrará de f
 
 Al igual que la anterior factura que anula el importe de la original, el periodo asignado en SII, no se corresponde con la fecha de operación si no con la Fecha Factura (Julio), por lo que **pasará a formar parte de la liquidación del impuesto del mes de julio**.
 
-Si la emisión de una factura rectificativa, ya sea por diferencias o por sustitución, se produce en el mismo período del devengo de la operación. Es decir, la emisión de las distintas facturas (Factura original, anulación y rectificativa con motivos R1,R2,R3 Y R4) se emiten en un mismo mes, podrán liquidarse en la declaración del impuesto del mismo periodo.
+Si la emisión de una factura rectificativa, ya sea por diferencias o por sustitución, se produce en el mismo período del devengo de la operación. Es decir, la emisión de las distintas facturas (Factura original, anulación y rectificativa con motivos R1, R2, R3, R4 y R5) se emiten en un mismo mes, podrán liquidarse en la declaración del impuesto del mismo periodo.
 
 En el resto de casos en los que la fecha de operación de la factura original sea distinta a la emisión de las facturas correctivas posteriores, el periodo de liquidación será distinto.
 
