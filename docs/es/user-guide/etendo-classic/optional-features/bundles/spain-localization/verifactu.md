@@ -433,7 +433,7 @@ Se utiliza cuando:
     Puede consultar ejemplos sobre cómo proceder ante rectificaciones en el siguiente enlace: [Procedimientos de facturación](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/preguntas-frecuentes/procedimientos-facturacion.html).
 
 !!! tip
-    Como alternativa más rápida a crear manualmente la nueva factura y enlazarla a la original, puede utilizar el proceso [Crear Rectificación](./funcionalidades-generales-para-sifs.md#crear-rectificacion). Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa **Factura Rectificativa**, con los mismos importes en signo contrario, lista para ajustar según el tipo de rectificación que corresponda.
+    Como alternativa más rápida a crear manualmente la nueva factura y enlazarla a la original, puede utilizar el proceso [Crear Rectificación](./funcionalidades-generales-para-sifs.md#crear-rectificacion). Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa **Factura Rectificativa**, con los mismos importes en signo contrario. La nueva factura ya es de tipo rectificativo por diferencias y lleva el tipo de factura rectificativa y la descripción de la operación indicados en el proceso.
 
 
 #### Claves Verifactu
