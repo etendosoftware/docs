@@ -446,13 +446,353 @@ function renderInventory(missing) {
   return ["| API | Uses | Files | Where |", "|---|---|---|---|", ...rows].join("\n");
 }
 
+// packages/MainUI/utils/processes/definition/migration/pendingMigrations.ts
+var DICTIONARY_TABLES = [
+  "OBUIAPP_PROCESS",
+  "OBUIAPP_PARAMETER",
+  "OBUIAPP_REF_WINDOW",
+  "AD_TAB",
+  "AD_FIELD"
+];
+var EFFORTS = ["direct", "rewrite", "component", "blocked"];
+var MANUAL_PATTERN = "M";
+var PROCESS_FIELDS = {
+  ON_LOAD_FUNCTION: "On Load Function",
+  CLIENTSIDEVALIDATION: "Client Side Validation",
+  ON_REFRESH_FUNCTION: "On Refresh Function"
+};
+var PARAMETER_FIELDS = { ONCHANGEFUNCTION: "On Change Function", ONGRIDLOADFUNCTION: "On Grid Load Function" };
+var TAB_FIELDS = {
+  EM_OBUIAPP_SELECTION: "Selection Function",
+  EM_OBUIAPP_NEWFN: "New Function",
+  EM_OBUIAPP_REMOVEFN: "Remove Function"
+};
+var FIELD_FIELDS = { EM_OBUIAPP_VALIDATOR: "Validator", ONCHANGEFUNCTION: "On Change Function" };
+var ROW_VALUE = /<(\w+)><!\[CDATA\[([\s\S]*?)\]\]><\/\1>/g;
+function parseDictionaryTable(xml, table) {
+  return xml.split(`<${table}>`).slice(1).map((row) => {
+    const [content] = row.split(`</${table}>`);
+    return Object.fromEntries([...content.matchAll(ROW_VALUE)].map((match) => [match[1], match[2]]));
+  }).filter((row) => row.ISACTIVE !== "N");
+}
+function ownedRows(dictionary, table) {
+  return dictionary.flatMap(({ module: module2, tables }) => (tables[table] ?? []).map((row) => ({ module: module2, row })));
+}
+function rowBindings({ module: module2, row }, columns, owner, processId) {
+  return Object.entries(columns).filter(([column]) => row[column]?.trim()).map(([column, label]) => ({
+    name: row[column].trim(),
+    field: owner ? `${label} (${owner})` : label,
+    module: module2,
+    processId
+  }));
+}
+function gridWindows(dictionary) {
+  const windowOfReference = new Map(
+    ownedRows(dictionary, "OBUIAPP_REF_WINDOW").map(({ row }) => [row.AD_REFERENCE_ID, row.AD_WINDOW_ID])
+  );
+  const processes = /* @__PURE__ */ new Map();
+  for (const { row } of ownedRows(dictionary, "OBUIAPP_PARAMETER")) {
+    const window = windowOfReference.get(row.AD_REFERENCE_VALUE_ID);
+    if (window && row.OBUIAPP_PROCESS_ID) {
+      processes.set(window, (processes.get(window) ?? /* @__PURE__ */ new Set()).add(row.OBUIAPP_PROCESS_ID));
+    }
+  }
+  return processes;
+}
+function dictionaryBindings(dictionary) {
+  const processes = ownedRows(dictionary, "OBUIAPP_PROCESS").flatMap((owned) => [
+    ...rowBindings(owned, PROCESS_FIELDS, void 0, owned.row.OBUIAPP_PROCESS_ID),
+    ...owned.row.UIPATTERN === MANUAL_PATTERN ? rowBindings(owned, { CLASSNAME: HANDLER_FIELD }, void 0, owned.row.OBUIAPP_PROCESS_ID) : []
+  ]);
+  const parameters = ownedRows(dictionary, "OBUIAPP_PARAMETER").flatMap(
+    (owned) => rowBindings(owned, PARAMETER_FIELDS, owned.row.NAME, owned.row.OBUIAPP_PROCESS_ID)
+  );
+  const windows = gridWindows(dictionary);
+  const tabs = ownedRows(dictionary, "AD_TAB");
+  const windowOfTab = new Map(tabs.map(({ row }) => [row.AD_TAB_ID, row.AD_WINDOW_ID]));
+  const ofWindow = (bindings, window) => {
+    const users = [...windows.get(window ?? "") ?? []];
+    return users.length > 0 ? bindings.flatMap((binding) => users.map((processId) => ({ ...binding, processId }))) : bindings;
+  };
+  return [
+    ...processes,
+    ...parameters,
+    ...tabs.flatMap((owned) => ofWindow(rowBindings(owned, TAB_FIELDS, owned.row.NAME), owned.row.AD_WINDOW_ID)),
+    ...ownedRows(dictionary, "AD_FIELD").flatMap(
+      (owned) => ofWindow(rowBindings(owned, FIELD_FIELDS, owned.row.NAME), windowOfTab.get(owned.row.AD_TAB_ID))
+    )
+  ];
+}
+var escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+var OPENING = /* @__PURE__ */ new Set(["(", "[", "{"]);
+var CLOSING = /* @__PURE__ */ new Set([")", "]", "}"]);
+function expressionEnd(code, index) {
+  let depth = 0;
+  for (let position = index; position < code.length; position++) {
+    const character = code[position];
+    if (OPENING.has(character)) {
+      depth += 1;
+    } else if (CLOSING.has(character)) {
+      depth -= 1;
+      if (depth < 0 || depth === 0 && character === "}") {
+        return position + 1;
+      }
+    } else if (depth === 0 && (character === ";" || character === ",")) {
+      return position;
+    }
+  }
+  return code.length;
+}
+function definitionAt(code, pattern) {
+  const match = pattern.exec(code);
+  if (!match) {
+    return void 0;
+  }
+  const start = match.index + match[0].length;
+  return code.slice(start, expressionEnd(code, start));
+}
+function memberDefinition(code, member) {
+  const name = escapeRegExp(member);
+  const functionValue = String.raw`(?=\s*(?:async\s*)?(?:function\b|\(|[\w$]+\s*=>))`;
+  return definitionAt(code, new RegExp(String.raw`(?<![\w$.])${name}\s*:${functionValue}`)) ?? definitionAt(code, new RegExp(String.raw`\.${name}\s*=(?!=)`)) ?? definitionAt(code, new RegExp(String.raw`(?<![\w$.])${name}(?=\s*\([^()]*\)\s*\{)`));
+}
+function findDefinition(code, name) {
+  const direct = definitionAt(code, new RegExp(String.raw`(?<![\w$.])${escapeRegExp(name)}\s*=(?!=)`));
+  if (direct !== void 0) {
+    return direct;
+  }
+  const namespace = name.slice(0, Math.max(name.lastIndexOf("."), 0));
+  const member = name.slice(name.lastIndexOf(".") + 1);
+  if (!namespace) {
+    return definitionAt(code, new RegExp(String.raw`\bfunction\s+${escapeRegExp(member)}\b`));
+  }
+  const literal = definitionAt(
+    code,
+    new RegExp(String.raw`(?<![\w$.])${escapeRegExp(namespace)}\s*=(?=\s*\{\s*[\w$])`)
+  );
+  if (literal !== void 0) {
+    return memberDefinition(literal, member);
+  }
+  return code.includes(namespace) ? memberDefinition(code, member) : void 0;
+}
+var IDENTIFIER2 = /[A-Za-z_$][\w$]*/g;
+var LOCAL_FUNCTION = /\bfunction\s+([\w$]+)|(?<![\w$])([\w$]+)\s*[:=]\s*(?=(?:async\s*)?(?:function\b|\([^()]*\)\s*=>))/g;
+function fileFunctions(code) {
+  const functions = /* @__PURE__ */ new Map();
+  for (const match of code.matchAll(LOCAL_FUNCTION)) {
+    const start = (match.index ?? 0) + match[0].length;
+    functions.set(match[1] ?? match[2], code.slice(start, expressionEnd(code, start)));
+  }
+  return functions;
+}
+function withHelpers(body, functions) {
+  const reached = /* @__PURE__ */ new Set();
+  const queue = [body];
+  const parts = [];
+  for (let part = queue.pop(); part !== void 0; part = queue.pop()) {
+    parts.push(part);
+    for (const [identifier] of part.matchAll(IDENTIFIER2)) {
+      const helper = functions.get(identifier);
+      if (helper !== void 0 && !reached.has(identifier)) {
+        reached.add(identifier);
+        queue.push(helper);
+      }
+    }
+  }
+  return parts.join("\n");
+}
+var OWN_PROPERTY = /\.([A-Za-z_$][\w$]*)\s*=(?![=>])(?!\s*(?:async\s+)?function\b)/g;
+var STYLES_PREFIX = "OB.Styles.";
+var PROMPT_IMAGE = /\bisc\.Canvas\.imgHTML\b/g;
+var DOM_POPUP = /\bdocument\.createElement\b/;
+var HANDLER_FIELD = "Handler";
+var HANDLER_VIEW_APIS = /* @__PURE__ */ new Set([
+  "view.view",
+  "view.activeView",
+  "view.getProcessOwnerView",
+  "view.getView",
+  "view.openProcess",
+  "view.refresh"
+]);
+function ownProperties(files) {
+  return new Set(files.flatMap((code) => [...code.matchAll(OWN_PROPERTY)].map((match) => match[1])));
+}
+var unique = (values) => [...new Set(values)].sort();
+var ISC_PREFIX = "isc.";
+var SMARTCLIENT_RULE_PREFIX = "smartclient-";
+function effortOf(methods, classes, missingApis) {
+  if (missingApis.length > 0) {
+    return "blocked";
+  }
+  if (classes.length > 0) {
+    return "component";
+  }
+  return methods.length > 0 ? "rewrite" : "direct";
+}
+function analyze(code, namespaces, properties) {
+  const missing = unique(missingUses(code.replace(PROMPT_IMAGE, ""), namespaces));
+  const classes = missing.filter((api) => api.startsWith(ISC_PREFIX));
+  if (DOM_POPUP.test(code)) {
+    classes.push("document.createElement");
+  }
+  const missingApis = missing.filter(
+    (api) => !api.startsWith(ISC_PREFIX) && !api.startsWith(STYLES_PREFIX) && !(!api.startsWith("OB.") && properties.has(api.slice(api.indexOf(".") + 1)))
+  );
+  const methods = unique(
+    lintModuleSource(code, "").filter((issue) => issue.rule !== UNSUPPORTED_ISC_RULE).map((issue) => issue.rule.slice(SMARTCLIENT_RULE_PREFIX.length))
+  );
+  if (code.search(PROMPT_IMAGE) >= 0) {
+    methods.push("isc.Canvas.imgHTML");
+  }
+  return { effort: effortOf(methods, classes, missingApis), methods, classes, missingApis };
+}
+function withField(found, field) {
+  if (field !== HANDLER_FIELD || !found.effort) {
+    return { ...found, field };
+  }
+  const missingApis = found.missingApis.filter((api) => !HANDLER_VIEW_APIS.has(api));
+  return { ...found, field, missingApis, effort: effortOf(found.methods, found.classes, missingApis) };
+}
+var heaviest = (functions) => EFFORTS[Math.max(...functions.map(({ effort }) => effort ? EFFORTS.indexOf(effort) : 0))];
+function findPendingMigrations(dictionary, classicFiles2, newuiCode) {
+  const newui = newuiCode.map(stripCommentsAndStrings);
+  const classic = classicFiles2.map((file) => ({
+    name: `${file.module}/${file.path}`,
+    code: stripCommentsAndStrings(file.content)
+  }));
+  const namespaces = moduleNamespaces(classic.map((file) => file.code));
+  const properties = ownProperties(classic.map((file) => file.code));
+  const processRows = new Map(
+    ownedRows(dictionary, "OBUIAPP_PROCESS").map((owned) => [owned.row.OBUIAPP_PROCESS_ID, owned])
+  );
+  const isMigrated = memoize((name) => newui.some((code) => findDefinition(code, name) !== void 0));
+  const locate = memoize((name) => {
+    for (const file of classic) {
+      const body = findDefinition(file.code, name);
+      if (body !== void 0) {
+        return {
+          name,
+          file: file.name,
+          ...analyze(withHelpers(body, fileFunctions(file.code)), namespaces, properties)
+        };
+      }
+    }
+    return { name, methods: [], classes: [], missingApis: [] };
+  });
+  const report = { processes: [], notFound: [], windows: [], migrated: 0 };
+  const processes = /* @__PURE__ */ new Map();
+  const migrated = /* @__PURE__ */ new Set();
+  for (const { name, field, module: module2, processId } of dictionaryBindings(dictionary)) {
+    if (!processId) {
+      report.windows.push({ name, field, module: module2 });
+      continue;
+    }
+    if (isMigrated(name)) {
+      migrated.add(name);
+      continue;
+    }
+    const owner = processRows.get(processId);
+    const process2 = owner?.row.NAME ?? processId;
+    const pending2 = withField(locate(name), field);
+    if (!pending2.file) {
+      report.notFound.push({ ...pending2, process: process2, module: module2 });
+      continue;
+    }
+    const entry = processes.get(processId) ?? {
+      id: processId,
+      name: process2,
+      module: owner?.module ?? module2,
+      effort: "direct",
+      functions: []
+    };
+    entry.functions.push(pending2);
+    processes.set(processId, entry);
+  }
+  report.migrated = migrated.size;
+  report.processes = [...processes.values()].map((process2) => ({ ...process2, effort: heaviest(process2.functions) })).sort(
+    (first, second) => EFFORTS.indexOf(first.effort) - EFFORTS.indexOf(second.effort) || first.functions.length - second.functions.length || first.name.localeCompare(second.name)
+  );
+  return report;
+}
+function memoize(compute) {
+  const results = /* @__PURE__ */ new Map();
+  return (name) => {
+    if (!results.has(name)) {
+      results.set(name, compute(name));
+    }
+    return results.get(name);
+  };
+}
+function pendingOfModule(report, module2) {
+  return {
+    ...report,
+    processes: report.processes.filter(
+      (process2) => process2.module === module2 || process2.functions.some(({ file }) => file?.startsWith(`${module2}/`))
+    ),
+    notFound: report.notFound.filter((entry) => entry.module === module2),
+    windows: report.windows.filter((entry) => entry.module === module2)
+  };
+}
+var EFFORT_TITLES = {
+  direct: "DIRECT: nothing that needs a rewrite was found",
+  rewrite: "REWRITE: uses SmartClient methods that have a native replacement",
+  component: "COMPONENT: builds popups or uses SmartClient classes, to rebuild",
+  blocked: "REVIEW: uses members the new UI does not offer, or that belong to other data"
+};
+function renderFunction({ name, field, file, methods, classes, missingApis }) {
+  const details = [
+    ["SmartClient methods", methods],
+    ["to rebuild", classes],
+    ["to review", missingApis]
+  ];
+  return [
+    `  - ${field}: ${name}`,
+    ...file ? [`      file: ${file}`] : [],
+    ...details.filter(([, values]) => values.length > 0).map(([label, values]) => `      ${label}: ${values.join(", ")}`)
+  ];
+}
+function renderPending(report) {
+  const lines = [];
+  for (const effort of EFFORTS) {
+    const processes = report.processes.filter((process2) => process2.effort === effort);
+    if (processes.length > 0) {
+      lines.push(EFFORT_TITLES[effort], "");
+      for (const process2 of processes) {
+        lines.push(
+          `${process2.name} [${process2.module}] ${process2.id}`,
+          ...process2.functions.flatMap(renderFunction),
+          ""
+        );
+      }
+    }
+  }
+  if (report.notFound.length > 0) {
+    lines.push("NOT FOUND: no file defines these functions (wrong name, or module not installed)", "");
+    lines.push(
+      ...report.notFound.map(({ name, field, process: process2, module: module2 }) => `  - ${process2} [${module2}], ${field}: ${name}`),
+      ""
+    );
+  }
+  if (report.windows.length > 0) {
+    lines.push("WINDOWS: functions of window tabs and fields, not covered by the migration of processes", "");
+    lines.push(...report.windows.map(({ name, field, module: module2 }) => `  - [${module2}] ${field}: ${name}`), "");
+  }
+  const functions = new Set(report.processes.flatMap((process2) => process2.functions.map(({ name }) => name)));
+  lines.push(
+    `${report.processes.length} processes to migrate (${functions.size} functions). Already migrated in the installation: ${report.migrated} functions.`
+  );
+  return lines.join("\n");
+}
+
 // scripts/ui-extensions/migrate-cli.ts
 var CORE_PACKAGE = "org.openbravo";
 var CORE_NEWUI_PACKAGE = "org.openbravo.client.application";
 var NEWUI = "newui";
 var MANIFEST = "manifest.json";
 var JS = ".js";
-var MODULE_FOLDERS = ["modules_core", "modules", "build/etendo/modules"];
+var SOURCE_DICTIONARY = "src-db/database/sourcedata";
+var JAR_FOLDER = "build/etendo";
+var MODULE_FOLDERS = ["modules_core", "modules", `${JAR_FOLDER}/modules_core`, `${JAR_FOLDER}/modules`];
 function argument(name) {
   const index = process.argv.indexOf(`--${name}`);
   return index >= 0 ? process.argv[index + 1] : void 0;
@@ -466,7 +806,7 @@ function required(name) {
 }
 function moduleFolder(erp, javaPackage) {
   if (javaPackage === CORE_PACKAGE) {
-    return erp;
+    return (0, import_node_fs.existsSync)((0, import_node_path.join)(erp, SOURCE_DICTIONARY)) ? erp : (0, import_node_path.join)(erp, JAR_FOLDER);
   }
   const folder = MODULE_FOLDERS.map((parent) => (0, import_node_path.join)(erp, parent, javaPackage)).find(
     (candidate) => (0, import_node_fs.existsSync)(candidate)
@@ -477,7 +817,7 @@ function moduleFolder(erp, javaPackage) {
   return folder;
 }
 function webFolder(erp, javaPackage) {
-  return javaPackage === CORE_PACKAGE ? (0, import_node_path.join)(erp, "web") : (0, import_node_path.join)(moduleFolder(erp, javaPackage), "web", javaPackage);
+  return javaPackage === CORE_PACKAGE ? (0, import_node_path.join)(moduleFolder(erp, javaPackage), "web") : (0, import_node_path.join)(moduleFolder(erp, javaPackage), "web", javaPackage);
 }
 function newuiPackage(javaPackage) {
   return javaPackage === CORE_PACKAGE ? CORE_NEWUI_PACKAGE : javaPackage;
@@ -581,7 +921,32 @@ function inventory(erp) {
   console.log(process.argv.includes("--json") ? JSON.stringify(missing, null, 2) : renderInventory(missing));
   console.error(`${files.length} classic UI files scanned, ${missing.length} APIs not offered by the New UI`);
 }
+function installedDictionary(erp) {
+  return installedPackages(erp).map((javaPackage) => {
+    const folder = (0, import_node_path.join)(moduleFolder(erp, javaPackage), SOURCE_DICTIONARY);
+    const tables = DICTIONARY_TABLES.filter((table) => (0, import_node_fs.existsSync)((0, import_node_path.join)(folder, `${table}.xml`))).map((table) => [
+      table,
+      parseDictionaryTable((0, import_node_fs.readFileSync)((0, import_node_path.join)(folder, `${table}.xml`), "utf8"), table)
+    ]);
+    return { module: javaPackage, tables: Object.fromEntries(tables) };
+  });
+}
+function pending(erp) {
+  const dictionary = installedDictionary(erp);
+  if (dictionary.every(({ tables }) => Object.keys(tables).length === 0)) {
+    throw new Error(`no module with an exported dictionary (${SOURCE_DICTIONARY}) found in ${erp}`);
+  }
+  const only = argument("module");
+  if (only) {
+    moduleFolder(erp, only);
+  }
+  const newui = installedSources(erp).flatMap((source) => source.files.map((file) => file.code));
+  const complete = findPendingMigrations(dictionary, classicFiles(erp), newui);
+  const report = only ? pendingOfModule(complete, only) : complete;
+  console.log(process.argv.includes("--json") ? JSON.stringify(report, null, 2) : renderPending(report));
+}
 var COMMANDS = {
+  pending,
   lint,
   inventory
 };

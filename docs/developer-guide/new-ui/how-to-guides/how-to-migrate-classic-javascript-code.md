@@ -61,6 +61,49 @@ The **goal of migration is behavioral parity**: a migrated process must behave t
 
 ---
 
+## How each UI loads the JavaScript { #how-each-ui-loads-the-javascript }
+
+If you know the classic UI, these are the two changes to keep in mind: a file is declared in a manifest instead of in
+Java, and it runs every time a dialog opens instead of once.
+
+```mermaid
+%%{init: {'flowchart': {'rankSpacing': 20}}}%%
+flowchart TB
+  subgraph N["New UI"]
+    direction TB
+    N0 --> N1 --> N2 --> N3 --> N4 --> N5
+    N0["newui/*.js of every module"]
+    N1["manifest.json lists the files"]
+    N2["The server sends them together, once per page load"]
+    N3["A process dialog opens"]
+    N4["The files run on a new OB, only for that dialog"]
+    N5["The dialog looks up its functions by name"]
+  end
+  subgraph C["Classic UI"]
+    direction TB
+    C0 --> C1 --> C2 --> C3 --> C4 --> C5
+    C0["js/*.js of every module"]
+    C1["A ComponentProvider (Java) registers each file"]
+    C2["The server joins them in a single file"]
+    C3["It runs once, when the application loads"]
+    C4["One OB for the whole session"]
+    C5["Each dialog looks up its functions by name"]
+  end
+```
+
+| | Classic UI | New UI |
+| - | ---------- | ------ |
+| Declaring a file | `createStaticResource(...)` in the module's `ComponentProvider` | an entry in `newui/manifest.json`, without Java |
+| When it runs | once, when the application loads | each time a process dialog opens |
+| Where the functions live | one `OB` shared by the whole application | an `OB` of that dialog, dropped when it closes |
+| How a function is found | by the name stored in the Application Dictionary | by the same name |
+| Order between modules | by module dependency | by module dependency |
+
+This is why a variable kept in `OB.<Module>` does not survive from one opening to the next (see
+[Step 3](#step-3-remove-the-smartclient-code)).
+
+---
+
 ## Where the migrated code goes
 
 The migrated code goes in **files of your module**: `web/<java package>/newui/*.js`, next to the classic UI `js/`
@@ -71,11 +114,51 @@ five hooks, the grid selection, validator and column change functions, and the h
 You do not change anything in the Application Dictionary.
 
 A process whose functions are not defined by any module file keeps working as it does today: for example, an
-`onProcess` with no New UI function still runs the process's Java class.
+`onProcess` with no New UI function still runs the process's Java class. The exception is a *Manual* process, which is
+only its JavaScript: the new UI shows that it has not been migrated yet.
 
 !!! info "Availability"
     Module files and the classic UI calling conventions are available from **Etendo 27**, the first release of the new
     UI. Update the core, the new UI and its modules together.
+
+---
+
+## Where to start: find what to migrate { #where-to-start }
+
+In an installation with customizations, start by listing the processes that still need a migration. The check of the new
+UI does it for you:
+
+[:material-download: Download the check (newui-check.cjs)](../../../assets/developer-guide/new-ui/how-to-guides/newui-check.cjs){ download="newui-check.cjs" }
+
+It is a single file that only needs [Node.js](https://nodejs.org){target="_blank"} 18 or later. It reads the files of
+your Etendo installation and does not change them. Run it from the folder where you saved it:
+
+```bash
+# Every process of the installation that still has to be migrated
+node newui-check.cjs pending --erp <etendo root>
+
+# Only those of one module
+node newui-check.cjs pending --erp <etendo root> --module <java package>
+```
+
+For each process it shows the functions that are missing in the new UI, the classic UI file that has each one, and what
+you will have to change. The processes are sorted from the simplest to the most complex:
+
+| Group | What it means | What to do |
+| ----- | ------------- | ---------- |
+| `DIRECT` | Nothing that needs a rewrite was found | Copy the functions and test them |
+| `REWRITE` | Uses SmartClient methods | Replace them with the native ones ([Step 3](#step-3-remove-the-smartclient-code)). For `isc.Canvas.imgHTML`, the loading image of a waiting prompt, keep only the text |
+| `COMPONENT` | Builds a popup or uses SmartClient classes | Rebuild that part with a form or a [module component](#popups-of-your-own-module-components) |
+| `REVIEW` | Uses members the new UI does not list | Check each one: it may be data of your own code. If it is an API that is missing, [report it](#reporting-issues) |
+| `NOT FOUND` | The dictionary names a function that no file defines | Correct the name or remove it: it does not work in the classic UI either |
+| `WINDOWS` | Functions of window fields and tabs | Not covered by this guide |
+
+We recommend migrating one process at a time, starting with a `DIRECT` one, and validating it before the next.
+
+!!! info "What the list is based on"
+    The check reads the Application Dictionary that the modules export (`src-db/database/sourcedata`), not the
+    database. If you changed a process in the database, run `./gradlew export.database` first. The groups are an
+    estimate to plan the work: they do not replace the [validation](#step-5-deploy-and-validate).
 
 ---
 
@@ -188,10 +271,7 @@ Two more rules:
 This step is not required, but it finds problems before you open the dialog, including one that gives no error in the
 browser: `find` and `findIndex` called the SmartClient way.
 
-[:material-download: Download the check (newui-check.cjs)](../../../assets/developer-guide/new-ui/how-to-guides/newui-check.cjs){ download="newui-check.cjs" }
-
-It is a single file that only needs [Node.js](https://nodejs.org){target="_blank"} 18 or later. It reads the files of
-your Etendo installation and does not change them. Run it from the folder where you saved it:
+It uses the same file as [Where to start](#where-to-start):
 
 ```bash
 # SmartClient code still used by the newui files of a module, with its replacement
@@ -418,6 +498,9 @@ Process, it writes the module file (`newui/` file and `manifest.json`), replaces
 the new UI does not offer, and gives you a manual test checklist.
 
 [:material-download: Download the migration skill (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
+
+It can also start from the whole installation: ask it what is left to migrate, and it lists the processes, proposes an
+order and migrates them one at a time.
 
 The zip contains one folder, `migrate-classic-js-to-new-ui/`, with the instructions (`SKILL.md`) and the
 [check](#step-4-check-the-file) (`newui-check.cjs`), so an assistant that can run commands checks what it writes:

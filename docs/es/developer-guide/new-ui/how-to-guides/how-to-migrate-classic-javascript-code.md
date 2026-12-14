@@ -65,6 +65,49 @@ interfaz clásica.
 
 ---
 
+## Cómo carga el JavaScript cada interfaz { #how-each-ui-loads-the-javascript }
+
+Si conoce la interfaz clásica, estos son los dos cambios a tener presentes: un archivo se declara en un manifiesto en
+lugar de en Java, y se ejecuta cada vez que se abre un diálogo en lugar de una sola vez.
+
+```mermaid
+%%{init: {'flowchart': {'rankSpacing': 20}}}%%
+flowchart TB
+  subgraph N["Nueva interfaz"]
+    direction TB
+    N0 --> N1 --> N2 --> N3 --> N4 --> N5
+    N0["newui/*.js de cada módulo"]
+    N1["manifest.json lista los archivos"]
+    N2["El servidor los envía juntos, una vez por carga de página"]
+    N3["Se abre un diálogo de proceso"]
+    N4["Los archivos se ejecutan sobre un OB nuevo, solo de ese diálogo"]
+    N5["El diálogo busca sus funciones por nombre"]
+  end
+  subgraph C["Interfaz clásica"]
+    direction TB
+    C0 --> C1 --> C2 --> C3 --> C4 --> C5
+    C0["js/*.js de cada módulo"]
+    C1["Un ComponentProvider (Java) registra cada archivo"]
+    C2["El servidor los une en un solo archivo"]
+    C3["Se ejecuta una vez, al cargar la aplicación"]
+    C4["Un único OB para toda la sesión"]
+    C5["Cada diálogo busca sus funciones por nombre"]
+  end
+```
+
+| | Interfaz clásica | Nueva interfaz |
+| - | ---------------- | -------------- |
+| Declarar un archivo | `createStaticResource(...)` en el `ComponentProvider` del módulo | una entrada en `newui/manifest.json`, sin Java |
+| Cuándo se ejecuta | una vez, al cargar la aplicación | cada vez que se abre un diálogo de proceso |
+| Dónde quedan las funciones | en un `OB` compartido por toda la aplicación | en un `OB` de ese diálogo, que se descarta al cerrarlo |
+| Cómo se encuentra una función | por el nombre guardado en el Diccionario de la Aplicación | por el mismo nombre |
+| Orden entre módulos | por dependencia entre módulos | por dependencia entre módulos |
+
+Por eso una variable guardada en `OB.<Módulo>` no se conserva de una apertura a la siguiente (consulte el
+[Paso 3](#step-3-remove-the-smartclient-code)).
+
+---
+
 ## Dónde va el código migrado { #where-the-migrated-code-goes }
 
 El código migrado va en **archivos de su módulo**: `web/<paquete java>/newui/*.js`, junto a la carpeta `js/` de la
@@ -76,11 +119,51 @@ los handlers de los procesos manuales.
 No tiene que cambiar nada en el Diccionario de la Aplicación.
 
 Un proceso cuyas funciones no están definidas en ningún archivo de módulo sigue funcionando como hoy: por ejemplo, un
-`onProcess` sin función en la nueva interfaz sigue ejecutando la clase Java del proceso.
+`onProcess` sin función en la nueva interfaz sigue ejecutando la clase Java del proceso. La excepción es un proceso
+*Manual*, que es solo su JavaScript: la nueva interfaz indica que todavía no se migró.
 
 !!! info "Disponibilidad"
     Los archivos de módulo y las convenciones de llamada de la interfaz clásica están disponibles desde **Etendo 27**,
     la primera versión de la nueva interfaz. Actualice el core, la nueva interfaz y sus módulos juntos.
+
+---
+
+## Por dónde empezar: encontrar qué migrar { #where-to-start }
+
+En una instalación con personalizaciones, empiece por listar los procesos que todavía hay que migrar. La herramienta de
+revisión de la nueva interfaz lo hace por usted:
+
+[:material-download: Descargar la herramienta de revisión (newui-check.cjs)](../../../assets/developer-guide/new-ui/how-to-guides/newui-check.cjs){ download="newui-check.cjs" }
+
+Es un único archivo que solo necesita [Node.js](https://nodejs.org){target="_blank"} 18 o posterior. Lee los archivos
+de su instalación de Etendo y no los modifica. Ejecútelo desde la carpeta donde lo guardó:
+
+```bash
+# Todos los procesos de la instalación que todavía hay que migrar
+node newui-check.cjs pending --erp <raíz de etendo>
+
+# Solo los de un módulo
+node newui-check.cjs pending --erp <raíz de etendo> --module <paquete java>
+```
+
+Para cada proceso muestra las funciones que faltan en la nueva interfaz, el archivo de la interfaz clásica que tiene
+cada una y qué habrá que cambiar. Los procesos se ordenan del más simple al más complejo:
+
+| Grupo | Qué significa | Qué hacer |
+| ----- | ------------- | --------- |
+| `DIRECT` | No se encontró nada que necesite reescribirse | Copie las funciones y pruébelas |
+| `REWRITE` | Usa métodos de SmartClient | Reemplácelos por los nativos ([Paso 3](#step-3-remove-the-smartclient-code)). En el caso de `isc.Canvas.imgHTML`, la imagen de carga de un aviso de espera, deje solo el texto |
+| `COMPONENT` | Arma un popup o usa clases de SmartClient | Rehaga esa parte con un formulario o un [componente de módulo](#popups-of-your-own-module-components) |
+| `REVIEW` | Usa miembros que la nueva interfaz no tiene en su lista | Revise cada uno: pueden ser datos de su propio código. Si es una API que falta, [notifíquela](#reporting-issues) |
+| `NOT FOUND` | El diccionario nombra una función que ningún archivo define | Corrija el nombre o quítelo: tampoco funciona en la interfaz clásica |
+| `WINDOWS` | Funciones de campos y solapas de ventanas | No las cubre esta guía |
+
+Se recomienda migrar un proceso a la vez, empezando por uno `DIRECT`, y validarlo antes de pasar al siguiente.
+
+!!! info "En qué se basa la lista"
+    La herramienta lee el Diccionario de la Aplicación que exportan los módulos (`src-db/database/sourcedata`), no la
+    base de datos. Si cambió un proceso en la base de datos, ejecute antes `./gradlew export.database`. Los grupos son
+    una estimación para planificar el trabajo: no reemplazan la [validación](#step-5-deploy-and-validate).
 
 ---
 
@@ -196,10 +279,7 @@ Dos reglas más:
 Este paso no es obligatorio, pero encuentra problemas antes de abrir el diálogo, incluido uno que no da ningún error en
 el navegador: `find` y `findIndex` llamados a la manera de SmartClient.
 
-[:material-download: Descargar la revisión (newui-check.cjs)](../../../assets/developer-guide/new-ui/how-to-guides/newui-check.cjs){ download="newui-check.cjs" }
-
-Es un único archivo que solo necesita [Node.js](https://nodejs.org){target="_blank"} 18 o posterior. Lee los archivos
-de su instalación de Etendo y no los modifica. Ejecútelo desde la carpeta donde lo guardó:
+Usa el mismo archivo que [Por dónde empezar](#where-to-start):
 
 ```bash
 # Código de SmartClient que todavía usan los archivos newui de un módulo, con su reemplazo
@@ -429,6 +509,9 @@ un Proceso definido, escribe el archivo de módulo (el archivo `newui/` y el `ma
 SmartClient, señala lo que la nueva interfaz no ofrece y le entrega una lista de pruebas manuales.
 
 [:material-download: Descargar el skill de migración (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
+
+También puede partir de la instalación completa: pregúntele qué falta migrar, y lista los procesos, propone un orden y
+los migra de a uno.
 
 El zip contiene una carpeta, `migrate-classic-js-to-new-ui/`, con las instrucciones (`SKILL.md`) y la
 [revisión](#step-4-check-the-file) (`newui-check.cjs`), para que un asistente que puede ejecutar comandos revise lo que
