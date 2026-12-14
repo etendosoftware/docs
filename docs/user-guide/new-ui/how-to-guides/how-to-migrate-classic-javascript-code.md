@@ -67,19 +67,12 @@ counterpart.
 
 ## Where the migrated code goes
 
-The migrated code can live in two places. Use the module file:
+The migrated code goes in **files of your module**: `web/<java package>/newui/*.js`, next to the Classic `js/`
+folder. The new UI binds them by the function names the Application Dictionary already stores, calls your functions
+with their Classic arguments and `this`, and receives them with the module, like any other web resource. They cover
+the five hooks, the grid selection, validator and column change functions, and the handlers of manual processes.
 
-| | **Module file** (recommended) | **Metadata fields** (alternative) |
-| - | ----------------------------- | --------------------------------- |
-| Where | `web/<java package>/newui/*.js` in your module, next to the Classic `js/` folder | Seven `EM_ETMETA_*` columns of the process and its parameters |
-| Bound by | the Classic function names of the Application Dictionary | the field itself |
-| Code | your Classic functions, with their Classic names, arguments and `this` | one arrow function per field, with the New UI arguments |
-| Shipped | with the module, like any web resource | as Application Dictionary data of a module |
-| Covers | the five hooks, grid selection / validator / column change functions, manual process handlers | the five hooks and a shared module scope |
-
-**Precedence.** For each hook, the new UI uses its `EM_ETMETA_*` field when it has code; otherwise the function
-of the module file with the Classic name of the hook. So the fields also work as an **override**: putting code in
-a field replaces the module file's function for that hook, without releasing the module.
+You do not change anything in the Application Dictionary.
 
 A process whose Classic function is not defined by any module file keeps working as it does today: for example,
 an `onProcess` with no New UI function still runs the process's Java class.
@@ -279,10 +272,9 @@ Classic: they run in ascending `fn.sort` order (100 when not set), the dictionar
 with sort 50, and one returning `false` stops the rest. Register them from the module file.
 
 **Functions written with the New UI arguments.** A function marked as `OB.NewUI.newUiSignature(fn)` gets the
-arguments of the [metadata fields](#the-metadata-fields-where-the-migrated-code-goes) (`(process, view)` for
-`onLoad` and `onProcess`, `(grid, view, parameters)` for `onGridLoad`) even when bound by its Classic name. You do
+[New UI arguments](#the-new-ui-arguments) even when bound by its Classic name. You do
 not need it for code that comes from a Classic file. A hook with **no Classic name** at all can be defined by
-identifier, with the New UI arguments: `OB.NewUI.processes['<process id>'].onLoad = (process, view) => { … }` or
+identifier, also with the New UI arguments: `OB.NewUI.processes['<process id>'].onLoad = (process, view) => { … }` or
 `OB.NewUI.parameters['<parameter id>'].onGridLoad = (grid, view) => { … }`.
 
 ---
@@ -339,7 +331,8 @@ OB.ACME.Process.scan = async function (params, view) {
 - **Styles.** The new UI compiles only the style classes its own code uses. Your module ships the CSS of its
   components: generate it with `scripts/ui-extensions/module-css.mjs` of the new UI repository (it compiles the
   classes your files use with the new UI theme), or write plain CSS with class names prefixed by your module, and
-  list the files in `"styles"` of the manifest.
+  list the files in `"styles"` of the manifest. The generated CSS applies only inside the components of the modules,
+  so it never changes the rest of the new UI.
 - **Examples.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
   Process) and `com.etendoerp.etendorx` (middleware token chooser) open their popups this way.
 
@@ -378,197 +371,43 @@ Anything the new UI does not implement throws `"<api> is not implemented yet"` i
 
 ---
 
-## The metadata fields (where the migrated code goes)
+## The New UI arguments
 
-The alternative to a module file: the code goes in seven `EM_ETMETA_*` columns of the process and its
-parameters, written with the **New UI arguments** (not the Classic ones). A field with code wins over the
-module file for its hook, so the fields are also the way to override or roll back one hook without releasing
-the module. They cannot hold the grid selection, validator and column change functions nor a manual process
-handler: those are only bound from module files.
+Code adapted from a Classic file does not need this section: it keeps the Classic arguments. It applies to the
+functions marked with `OB.NewUI.newUiSignature(fn)` and to the ones defined by identifier (see
+[Calling conventions](#calling-conventions)).
 
-!!! tip "Exporting the fields"
-    Field values are Application Dictionary data: export them with the module that owns the process (or a
-    template) so they reach other environments.
+| Hook | Signature | What it returns |
+| ---- | --------- | --------------- |
+| `onLoad` | `async (process, view) => { … }` | nothing, or a map of `parameter: value` pairs to set in the dialog |
+| `onProcess` | `async (process, view) => { … }` | the message of the response, or `{ severity: 'error', text }` to stop |
+| `onRefresh` | `(view) => { … }` | nothing |
+| `onParameterChange` | `(item, view, form, grid) => { … }` | nothing |
+| `onGridLoad` | `(grid, view, parameters) => { … }` | nothing |
 
-### The execution-model contract of the fields
-
-A few rules govern every field. A body that breaks them will not run:
-
-- **Each hook is a bare arrow-function expression.** A field value must be a single arrow function such
-  as `async (process, view) => { … }`. It must **not** be wrapped in an immediately-invoked function
-  expression (IIFE, e.g. `(async () => { … })()`) and must **not** be an object literal. Anything that does not evaluate to a
-  function is rejected at compile time.
-- **`onLoad` / `onProcess` / `onChange` / `onGridLoad` are arrow functions; module scope is different.**
-  The module-scope field (`em_etmeta_payscript_logic`) is a *module body* — a sequence of declarations
-  ending in `return { … };` — not an arrow function. See its field description below.
-- **Helpers resolve by bare name.** Anything returned from the module-scope field is available, by its
-  bare name, inside all five hooks. Globals such as `OB`, `callAction`, `confirm`, `messageBar`, and
-  `BigDecimal` are likewise injected and callable directly.
-- **`onChange` does not fire during initial seeding.** Just like Classic, parameter `onChange` runs only
-  on a genuine user change, never while the dialog seeds its initial/default values. Put load-time
-  computation in `em_etmeta_onload`, not in `em_etmeta_on_parameter_change`.
-
-Seven custom columns carry the migrated code. Five belong to the **process** (four hooks plus one
-rendering flag), and two belong to each **parameter**. Enter the migrated JavaScript in the field corresponding
-to each column on the **Process Definition** window (and its **Parameters** tab) in the Application
-Dictionary.
-
-| Field (column) | Entity | Hook | Code shape |
-| -------------- | ------ | ---- | ---------- |
-| `em_etmeta_onload` | Process | `onLoad` | `async (process, view) => { … }` |
-| `em_etmeta_onprocess` | Process | `onProcess` | `async (process, view) => { … }` |
-| `em_etmeta_on_refresh` | Process | `onRefresh` | `(view) => { … }` |
-| `em_etmeta_payscript_logic` | Process | shared module scope | module body ending in `return { … };` |
-| `em_etmeta_on_parameter_change` | Parameter | `onChange` | `(item, view, form, grid) => { … }` |
-| `em_etmeta_on_grid_load` | Parameter | `onGridLoad` | `(grid, view, parameters) => { … }` |
-| `em_etmeta_custom_component` | Process | no longer used (see [module components](#popups-of-your-own-module-components)) | boolean (Yes/No) |
-
-!!! tip "Any field may be left empty"
-    A process rarely uses all five hooks. Fill only the fields that correspond to hooks the Classic file
-    actually implements; leave the rest empty. An empty field means "no script for this hook".
-
-Below is the purpose, signature, and a simple example for each field.
-
-**1. `em_etmeta_onload` — process `onLoad`**
-
-- **Entity:** Process · **Signature:** `async (process, view) => { … }`
-- **Fires:** once, when the dialog opens, after the defaults have been seeded and before the form is
-  interactive.
-- **Purpose:** seed or compute default values, hide or require fields, pre-select grid rows, gate the
-  open behind a `confirm`, or (with the custom-component flag) return a UI schema.
-- **Returns (optional):** a map of `paramName: value` pairs to seed fields; a falsy return is a no-op.
+`process` is the definition of the process. In `onProcess`, `await view.executeProcess()` does what
+`actionHandlerCall()` does in Classic:
 
 ```javascript
-async (process, view) => {
-  const form = view.theForm;
-  // Hide an advanced field unless the launching record is a sales transaction.
-  const ctx = view.getContextInfo();
-  if (ctx.inpissotrx !== 'Y') {
-    form.getItem('credit_to_use').hide();
-  }
-  // Seed a sensible default and make a field mandatory.
-  form.getItem('payment_date').setValue(ctx.inpdateordered);
-  form.getItem('reference_no').setRequired(true);
+OB.NewUI.processes['<process id>'] = {
+  onProcess: async (process, view) => {
+    if (!view.theForm.getItem('amount').getValue()) {
+      return { severity: 'error', text: OB.I18N.getLabel('ACME_AmountRequired') };
+    }
+    const response = await view.executeProcess();
+    return response && response.message;
+  },
 };
 ```
 
-**2. `em_etmeta_onprocess` — process `onProcess`**
+In a process with a grid (Pick and Execute), returning nothing lets the dialog run the process, and returning an
+error stops it.
 
-- **Entity:** Process · **Signature:** `async (process, view) => { … }`
-- **Fires:** when the user presses the execute / OK button.
-- **Purpose:** client-side validation before submit, calling the backend, and post-processing the
-  response.
-- **Key rule:** call `view.executeProcess()` to run the process's own Java class (the equivalent of the
-  Classic `actionHandlerCall()`). To abort with an error, return `{ severity: 'error', text }`.
-
-```javascript
-async (process, view) => {
-  const form = view.theForm;
-  const amount = form.getItem('actual_payment').getValue(); // numeric field returns a real number
-  if (amount <= 0) {
-    const text = OB.I18N.getLabel('ETP_AmountMustBePositive');
-    view.messageBar.setMessage(isc.OBMessageBar.TYPE_ERROR, null, text);
-    return { severity: 'error', text }; // aborts; the modal stays open
-  }
-  const response = await view.executeProcess(); // equivalent to actionHandlerCall()
-  return response && response.message;
-};
-```
-
-!!! note "Pick&Execute / Window-Reference processes behave differently"
-    For a process whose pattern is Pick&Execute, or that has a Window-Reference grid parameter, the
-    platform submits the grid selection itself. There, `onProcess` runs as a **pre-submit validation
-    hook**: return `{ severity: 'error', text }` to abort, or `undefined` to let the submit proceed —
-    and do **not** call `view.executeProcess()` (it would double-submit).
-
-**3. `em_etmeta_on_refresh` — process `onRefresh`**
-
-- **Entity:** Process · **Signature:** `(view) => { … }`
-- **Fires:** when the dialog needs to re-pull its data — for example, when a nested process closes, the
-  parent's `onRefresh` is invoked automatically.
-- **Purpose:** refresh grid/form data after an external change.
-
-```javascript
-(view) => {
-  // Re-pull the embedded grid after a nested process modified the data.
-  view.theForm.getItem('order_invoice').canvas.viewGrid.invalidateCache();
-};
-```
-
-<a id="4-em_etmeta_payscript_logic-shared-module-scope"></a>
-**4. `em_etmeta_payscript_logic` — shared module scope**
-
-- **Entity:** Process · **Shape:** a **module body** (declarations and helper functions) that ends with
-  `return { … };` — **not** an arrow function.
-- **Purpose:** hold everything the Classic file declared at module level — shared helpers, constants, and
-  closure state — that the entry points reference by bare name. It is evaluated once per dialog open, and
-  whatever it returns is made available inside all five hooks.
-
-```javascript
-const PAID_FULLY = 'PPM';
-
-function remaining(form) {
-  const total = new BigDecimal(String(form.getItem('total').getValue()));
-  const paid = new BigDecimal(String(form.getItem('actual_payment').getValue()));
-  return total.subtract(paid);
-}
-
-return { PAID_FULLY, remaining };
-```
-
-!!! tip "Namespaced self-registration"
-    If the Classic file registers a namespace such as `OB.APRM.AddPayment = { … }`, do the same
-    inside this module body; the `OB` shim tolerates `OB.<Module>.<Process>` writes.
-
-**5. `em_etmeta_on_parameter_change` — parameter `onChange`**
-
-- **Entity:** Parameter (one per parameter that has an onChange) · **Signature:**
-  `(item, view, form, grid) => { … }` — `item` is the changed field; `grid` is `null` for scalar
-  parameters.
-- **Fires:** when the parameter's value is committed by the user (never during initial seeding).
-- **Purpose:** react to a value change — recompute dependent fields, toggle required/disabled, refresh a
-  value map, show a banner.
-
-```javascript
-(item, view, form) => {
-  // When the document type changes, recompute the suggested amount.
-  const isCredit = item.getValue() === 'CR';
-  form.getItem('credit_amount').setDisabled(!isCredit);
-  if (!isCredit) {
-    form.getItem('credit_amount').setValue(0);
-  }
-};
-```
-
-**6. `em_etmeta_on_grid_load` — parameter `onGridLoad`**
-
-- **Entity:** Parameter (the grid parameter) · **Signature:** `(grid, view, parameters) => { … }`
-- **Fires:** each time the embedded grid receives a delivered datasource result (including an **empty**
-  result, exactly once).
-- **Purpose:** post-process loaded rows (default selection, per-row components, derived columns), register
-  per-column edit hooks/validators, or react to an empty grid (e.g. an info banner when no rows match).
-
-```javascript
-(grid, view) => {
-  if (grid.getData().getLength() === 0) {
-    view.messageBar.setMessage(isc.OBMessageBar.TYPE_INFO, null,
-      OB.I18N.getLabel('ETP_NoOutstandingDocuments'));
-    return;
-  }
-  // Recompute a total whenever an editable amount cell changes.
-  grid.onRecordChange((record, changes) => {
-    // …re-sum settlement amounts over the selected rows…
-  });
-};
-```
-
-**7. `em_etmeta_custom_component` — no longer used**
-
-- **Entity:** Process · **Type:** boolean (Yes/No).
-- The new UI no longer reads it. A process whose dialog is not a list of parameters shows a
-  [module component](#popups-of-your-own-module-components) written in its own module, opened by the process code
-  with `openComponent`: no change to the new UI and no platform team involvement is needed. Leave the flag as
-  **No**.
+!!! warning "The `EM_ETMETA_*` fields no longer exist"
+    Earlier versions of the new UI could also run code pasted into `EM_ETMETA_*` fields of the process and its
+    parameters. Those fields were removed in **Etendo 27**. If you used them, move each script to a module file
+    **before** updating: define it under the Classic name of its hook, wrapped in `OB.NewUI.newUiSignature(...)`, and
+    place the shared functions in the same file.
 
 ---
 
@@ -602,7 +441,7 @@ A good report is the most valuable thing you can produce when a migration does n
 
 - **The process** — name and `obuiapp_process_id`.
 - **The function** involved (`onLoad`, `onProcess`, a parameter's `onChange`, a grid function, a manual handler)
-  and whether it lives in a module file or in a metadata field.
+  and the module file that defines it.
 - **Steps to reproduce** — exactly what you did in the dialog.
 - **Expected vs actual** — what Classic does vs what the new UI does.
 - **Any error text** shown in the dialog or the browser console (especially `"<api> is not implemented yet"`,

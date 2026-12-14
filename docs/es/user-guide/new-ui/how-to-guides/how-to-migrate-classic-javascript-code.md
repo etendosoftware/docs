@@ -68,19 +68,13 @@ equivalente de Classic.
 
 ## Dónde va el código migrado { #where-the-migrated-code-goes }
 
-El código migrado puede estar en dos lugares. Use el archivo de módulo:
+El código migrado va en **archivos de su módulo**: `web/<paquete java>/newui/*.js`, junto a la carpeta `js/` de
+Classic. La nueva UI los vincula por los nombres de función que el Diccionario de la Aplicación ya guarda, llama a
+sus funciones con los argumentos y el `this` de Classic, y los recibe con el módulo, como cualquier otro recurso web.
+Cubren los cinco hooks, las funciones de selección, validador y cambio de columna de las grillas, y los handlers de
+los procesos manuales.
 
-| | **Archivo de módulo** (recomendado) | **Campos de metadatos** (alternativa) |
-| - | ----------------------------------- | ------------------------------------- |
-| Dónde | `web/<paquete java>/newui/*.js` en su módulo, junto a la carpeta `js/` de Classic | Siete columnas `EM_ETMETA_*` del proceso y de sus parámetros |
-| Se vincula por | los nombres de función de Classic del Diccionario de la Aplicación | el propio campo |
-| Código | sus funciones de Classic, con sus nombres, argumentos y `this` de Classic | una función flecha por campo, con los argumentos de la nueva UI |
-| Se distribuye | con el módulo, como cualquier recurso web | como datos del Diccionario de la Aplicación de un módulo |
-| Cubre | los cinco hooks, las funciones de selección / validador / cambio de columna de las grillas y los handlers de procesos manuales | los cinco hooks y un ámbito de módulo compartido |
-
-**Precedencia.** Para cada hook, la nueva UI usa su campo `EM_ETMETA_*` cuando tiene código; si no, la función del
-archivo de módulo con el nombre de Classic del hook. Por eso los campos también sirven para **sobrescribir**: poner
-código en un campo reemplaza la función del archivo de módulo para ese hook, sin publicar el módulo.
+No tiene que cambiar nada en el Diccionario de la Aplicación.
 
 Un proceso cuya función de Classic no define ningún archivo de módulo sigue funcionando como hoy: por ejemplo, un
 `onProcess` sin función en la nueva UI sigue ejecutando la clase Java del proceso.
@@ -288,10 +282,9 @@ diccionario participa como `'default'` con sort 50, y una que devuelve `false` d
 el archivo de módulo.
 
 **Funciones escritas con los argumentos de la nueva UI.** Una función marcada como
-`OB.NewUI.newUiSignature(fn)` recibe los argumentos de los [campos de metadatos](#the-metadata-fields-where-the-migrated-code-goes)
-(`(process, view)` para `onLoad` y `onProcess`, `(grid, view, parameters)` para `onGridLoad`) aunque se vincule por
+`OB.NewUI.newUiSignature(fn)` recibe los [argumentos de la nueva UI](#the-new-ui-arguments) aunque se vincule por
 su nombre de Classic. No la necesita para código que viene de un archivo de Classic. Un hook **sin nombre de
-Classic** se puede definir por identificador, con los argumentos de la nueva UI:
+Classic** se puede definir por identificador, también con los argumentos de la nueva UI:
 `OB.NewUI.processes['<id del proceso>'].onLoad = (process, view) => { … }` u
 `OB.NewUI.parameters['<id del parámetro>'].onGridLoad = (grid, view) => { … }`.
 
@@ -350,7 +343,8 @@ OB.ACME.Process.scan = async function (params, view) {
 - **Estilos.** La nueva UI compila solo las clases de estilo que usa su propio código. Su módulo entrega el CSS de sus
   componentes: genérelo con `scripts/ui-extensions/module-css.mjs` del repositorio de la nueva UI (compila las clases
   que usan sus archivos con el tema de la nueva UI), o escriba CSS simple con nombres de clase prefijados por su
-  módulo, y liste los archivos en `"styles"` del manifiesto.
+  módulo, y liste los archivos en `"styles"` del manifiesto. El CSS generado se aplica solo dentro de los componentes
+  de los módulos, por lo que nunca cambia el resto de la nueva UI.
 - **Ejemplos.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
   Process) y `com.etendoerp.etendorx` (selector del token de middleware) abren sus popups de esta forma.
 
@@ -389,206 +383,43 @@ Lo que la nueva UI no implementa lanza `"<api> is not implemented yet"` en lugar
 
 ---
 
-## Los campos de metadatos (dónde va el código migrado) { #the-metadata-fields-where-the-migrated-code-goes }
+## Los argumentos de la nueva UI { #the-new-ui-arguments }
 
-La alternativa a un archivo de módulo: el código va en siete columnas `EM_ETMETA_*` del proceso y de sus
-parámetros, escrito con los **argumentos de la nueva UI** (no los de Classic). Un campo con código tiene prioridad
-sobre el archivo de módulo para su hook, así que los campos también sirven para sobrescribir o revertir un hook
-sin publicar el módulo. No pueden contener las funciones de selección, validador y cambio de columna de las
-grillas ni el handler de un proceso manual: esas solo se vinculan desde archivos de módulo.
+El código adaptado de un archivo de Classic no necesita esta sección: conserva los argumentos de Classic. Se aplica a
+las funciones marcadas con `OB.NewUI.newUiSignature(fn)` y a las definidas por identificador (consulte
+[Convenciones de llamada](#calling-conventions)).
 
-!!! tip "Exportar los campos"
-    Los valores de los campos son datos del Diccionario de la Aplicación: expórtelos con el módulo dueño del
-    proceso (o una plantilla) para que lleguen a otros entornos.
+| Hook | Firma | Qué devuelve |
+| ---- | ----- | ------------ |
+| `onLoad` | `async (process, view) => { … }` | nada, o un mapa de pares `parámetro: valor` para cargar en el diálogo |
+| `onProcess` | `async (process, view) => { … }` | el mensaje de la respuesta, o `{ severity: 'error', text }` para detener |
+| `onRefresh` | `(view) => { … }` | nada |
+| `onParameterChange` | `(item, view, form, grid) => { … }` | nada |
+| `onGridLoad` | `(grid, view, parameters) => { … }` | nada |
 
-### El contrato del modelo de ejecución de los campos { #the-execution-model-contract-of-the-fields }
-
-Unas pocas reglas rigen cada campo. Un cuerpo que las incumpla no se ejecutará:
-
-- **Cada hook es una expresión de arrow function simple.** El valor de un campo debe ser una única arrow
-  function como `async (process, view) => { … }`. **No** debe estar envuelta en una IIFE (expresión de
-  función invocada inmediatamente, p. ej. `(async () => { … })()`) y **no** debe ser un literal de objeto.
-  Cualquier cosa que no evalúe a una función se rechaza en tiempo de compilación.
-- **`onLoad` / `onProcess` / `onChange` / `onGridLoad` son arrow functions; el ámbito de módulo es
-  diferente.** El campo de ámbito de módulo (`em_etmeta_payscript_logic`) es un *cuerpo de módulo* — una
-  secuencia de declaraciones que termina en `return { … };` — no una arrow function. Consulte la
-  descripción de su campo más abajo.
-- **Las funciones auxiliares se resuelven por su nombre simple.** Todo lo devuelto por el campo de ámbito
-  de módulo está disponible, por su nombre simple, dentro de los cinco hooks. Los globales como `OB`,
-  `callAction`, `confirm`, `messageBar` y `BigDecimal` también se inyectan y pueden llamarse directamente.
-- **`onChange` no se dispara durante el sembrado inicial.** Igual que en Classic, el `onChange` de un
-  parámetro se ejecuta solo ante un cambio genuino del usuario, nunca mientras el diálogo siembra sus
-  valores iniciales o por defecto. Coloque el cómputo de tiempo de carga en `em_etmeta_onload`, no en
-  `em_etmeta_on_parameter_change`.
-
-Siete columnas personalizadas contienen el código migrado. Cinco pertenecen al **proceso** (cuatro hooks
-más una marca de renderizado), y dos a cada **parámetro**. Introduzca el JavaScript migrado en el
-campo correspondiente a cada columna en la ventana **Process Definition** (y su solapa **Parameters**) en
-el Diccionario de la Aplicación.
-
-| Campo (columna) | Entidad | Hook | Forma del código |
-| --------------- | ------- | ---- | ---------------- |
-| `em_etmeta_onload` | Process | `onLoad` | `async (process, view) => { … }` |
-| `em_etmeta_onprocess` | Process | `onProcess` | `async (process, view) => { … }` |
-| `em_etmeta_on_refresh` | Process | `onRefresh` | `(view) => { … }` |
-| `em_etmeta_payscript_logic` | Process | ámbito de módulo compartido | cuerpo de módulo que termina en `return { … };` |
-| `em_etmeta_on_parameter_change` | Parameter | `onChange` | `(item, view, form, grid) => { … }` |
-| `em_etmeta_on_grid_load` | Parameter | `onGridLoad` | `(grid, view, parameters) => { … }` |
-| `em_etmeta_custom_component` | Process | ya no se utiliza (vea [componentes de módulo](#popups-of-your-own-module-components)) | booleano (Sí/No) |
-
-!!! tip "Cualquier campo puede dejarse vacío"
-    Un proceso rara vez usa los cinco hooks. Rellene solo los campos que correspondan a los hooks que el
-    archivo de Classic realmente implementa; deje el resto vacíos. Un campo vacío significa "sin script
-    para este hook".
-
-A continuación se describe el propósito, la firma y un ejemplo sencillo para cada campo.
-
-**1. `em_etmeta_onload` — `onLoad` del proceso**
-
-- **Entidad:** Process · **Firma:** `async (process, view) => { … }`
-- **Se dispara:** una vez, cuando se abre el diálogo, después de que los valores por defecto hayan sido
-  sembrados y antes de que el formulario sea interactivo.
-- **Propósito:** sembrar o calcular valores por defecto, ocultar o requerir campos, preseleccionar filas de
-  grilla, condicionar la apertura a un `confirm`, o (con la marca de componente personalizado) devolver un
-  esquema de UI.
-- **Devuelve (opcional):** un mapa de pares `paramName: value` para sembrar campos; un retorno falsy es una
-  operación sin efecto.
+`process` es la definición del proceso. En `onProcess`, `await view.executeProcess()` hace lo mismo que
+`actionHandlerCall()` en Classic:
 
 ```javascript
-async (process, view) => {
-  const form = view.theForm;
-  // Hide an advanced field unless the launching record is a sales transaction.
-  const ctx = view.getContextInfo();
-  if (ctx.inpissotrx !== 'Y') {
-    form.getItem('credit_to_use').hide();
-  }
-  // Seed a sensible default and make a field mandatory.
-  form.getItem('payment_date').setValue(ctx.inpdateordered);
-  form.getItem('reference_no').setRequired(true);
+OB.NewUI.processes['<id del proceso>'] = {
+  onProcess: async (process, view) => {
+    if (!view.theForm.getItem('amount').getValue()) {
+      return { severity: 'error', text: OB.I18N.getLabel('ACME_AmountRequired') };
+    }
+    const response = await view.executeProcess();
+    return response && response.message;
+  },
 };
 ```
 
-**2. `em_etmeta_onprocess` — `onProcess` del proceso**
+En un proceso con grilla (Pick and Execute), no devolver nada deja que el diálogo ejecute el proceso, y devolver un
+error lo detiene.
 
-- **Entidad:** Process · **Firma:** `async (process, view) => { … }`
-- **Se dispara:** cuando el usuario pulsa el botón de ejecutar / OK.
-- **Propósito:** validación del lado del cliente antes del envío, llamada al backend y post-procesamiento
-  de la respuesta.
-- **Regla clave:** llame a `view.executeProcess()` para ejecutar la clase Java propia del proceso (el
-  equivalente del `actionHandlerCall()` de Classic). Para abortar con un error, devuelva
-  `{ severity: 'error', text }`.
-
-```javascript
-async (process, view) => {
-  const form = view.theForm;
-  const amount = form.getItem('actual_payment').getValue(); // numeric field returns a real number
-  if (amount <= 0) {
-    const text = OB.I18N.getLabel('ETP_AmountMustBePositive');
-    view.messageBar.setMessage(isc.OBMessageBar.TYPE_ERROR, null, text);
-    return { severity: 'error', text }; // aborts; the modal stays open
-  }
-  const response = await view.executeProcess(); // equivalent to actionHandlerCall()
-  return response && response.message;
-};
-```
-
-!!! note "Los procesos Pick&Execute / Window-Reference se comportan de forma diferente"
-    Para un proceso cuyo patrón es Pick&Execute, o que tiene un parámetro de grilla Window-Reference, la
-    plataforma envía la selección de la grilla por sí misma. En ese caso, `onProcess` se ejecuta como un
-    **hook de validación previa al envío**: devuelva `{ severity: 'error', text }` para abortar, o
-    `undefined` para dejar que el envío continúe — y **no** llame a `view.executeProcess()` (provocaría
-    un doble envío).
-
-**3. `em_etmeta_on_refresh` — `onRefresh` del proceso**
-
-- **Entidad:** Process · **Firma:** `(view) => { … }`
-- **Se dispara:** cuando el diálogo necesita volver a obtener sus datos — por ejemplo, cuando se cierra un
-  proceso anidado, el `onRefresh` del padre se invoca automáticamente.
-- **Propósito:** refrescar los datos de grilla/formulario después de un cambio externo.
-
-```javascript
-(view) => {
-  // Re-pull the embedded grid after a nested process modified the data.
-  view.theForm.getItem('order_invoice').canvas.viewGrid.invalidateCache();
-};
-```
-
-<a id="4-em_etmeta_payscript_logic-shared-module-scope"></a>
-**4. `em_etmeta_payscript_logic` — ámbito de módulo compartido**
-
-- **Entidad:** Process · **Forma:** un **cuerpo de módulo** (declaraciones y funciones auxiliares) que
-  termina con `return { … };` — **no** una arrow function.
-- **Propósito:** contener todo lo que el archivo de Classic declaraba a nivel de módulo — funciones
-  auxiliares compartidas, constantes y estado de closure — que los puntos de entrada referencian por su
-  nombre simple. Se evalúa una vez por apertura del diálogo, y lo que devuelva queda disponible dentro de
-  los cinco hooks.
-
-```javascript
-const PAID_FULLY = 'PPM';
-
-function remaining(form) {
-  const total = new BigDecimal(String(form.getItem('total').getValue()));
-  const paid = new BigDecimal(String(form.getItem('actual_payment').getValue()));
-  return total.subtract(paid);
-}
-
-return { PAID_FULLY, remaining };
-```
-
-!!! tip "Auto-registro con espacio de nombres"
-    Si el archivo de Classic registra un espacio de nombres como `OB.APRM.AddPayment = { … }`, haga lo
-    mismo dentro de este cuerpo de módulo; el shim `OB` tolera escrituras `OB.<Module>.<Process>`.
-
-**5. `em_etmeta_on_parameter_change` — `onChange` del parámetro**
-
-- **Entidad:** Parameter (uno por parámetro que tenga un onChange) · **Firma:**
-  `(item, view, form, grid) => { … }` — `item` es el campo que cambió; `grid` es `null` para los
-  parámetros escalares.
-- **Se dispara:** cuando el usuario confirma el valor del parámetro (nunca durante el sembrado inicial).
-- **Propósito:** reaccionar ante un cambio de valor — recalcular campos dependientes, alternar
-  requerido/deshabilitado, refrescar un mapa de valores, mostrar un banner.
-
-```javascript
-(item, view, form) => {
-  // When the document type changes, recompute the suggested amount.
-  const isCredit = item.getValue() === 'CR';
-  form.getItem('credit_amount').setDisabled(!isCredit);
-  if (!isCredit) {
-    form.getItem('credit_amount').setValue(0);
-  }
-};
-```
-
-**6. `em_etmeta_on_grid_load` — `onGridLoad` del parámetro**
-
-- **Entidad:** Parameter (el parámetro de grilla) · **Firma:** `(grid, view, parameters) => { … }`
-- **Se dispara:** cada vez que la grilla insertada recibe un resultado de datasource entregado (incluido un
-  resultado **vacío**, exactamente una vez).
-- **Propósito:** post-procesar las filas cargadas (selección por defecto, componentes por fila, columnas
-  derivadas), registrar hooks/validadores de edición por columna, o reaccionar ante una grilla vacía (p.
-  ej. un banner informativo cuando ninguna fila coincide).
-
-```javascript
-(grid, view) => {
-  if (grid.getData().getLength() === 0) {
-    view.messageBar.setMessage(isc.OBMessageBar.TYPE_INFO, null,
-      OB.I18N.getLabel('ETP_NoOutstandingDocuments'));
-    return;
-  }
-  // Recompute a total whenever an editable amount cell changes.
-  grid.onRecordChange((record, changes) => {
-    // …re-sum settlement amounts over the selected rows…
-  });
-};
-```
-
-**7. `em_etmeta_custom_component` — ya no se utiliza**
-
-- **Entidad:** Process · **Tipo:** booleano (Sí/No).
-- La nueva UI ya no la lee. Un proceso cuyo diálogo no es una lista de parámetros muestra un
-  [componente de módulo](#popups-of-your-own-module-components) escrito en su propio módulo, que el código del
-  proceso abre con `openComponent`: no hace falta modificar la nueva UI ni la intervención del equipo de plataforma.
-  Deje la marca en **No**.
+!!! warning "Los campos `EM_ETMETA_*` ya no existen"
+    Las versiones anteriores de la nueva UI también podían ejecutar código pegado en campos `EM_ETMETA_*` del proceso
+    y de sus parámetros. Esos campos se eliminaron en **Etendo 27**. Si los usó, mueva cada script a un archivo de
+    módulo **antes** de actualizar: defínalo con el nombre de Classic de su hook, envuelto en
+    `OB.NewUI.newUiSignature(...)`, y ponga las funciones compartidas en el mismo archivo.
 
 ---
 
@@ -623,7 +454,7 @@ Un buen informe es lo más valioso que puede producir cuando una migración no s
 
 - **El proceso** — nombre y `obuiapp_process_id`.
 - **La función** involucrada (`onLoad`, `onProcess`, el `onChange` de un parámetro, una función de grilla, un
-  handler manual) y si está en un archivo de módulo o en un campo de metadatos.
+  handler manual) y el archivo de módulo que la define.
 - **Pasos para reproducirlo** — exactamente qué hizo en el diálogo.
 - **Esperado frente a real** — qué hace Classic y qué hace la nueva UI.
 - **Cualquier texto de error** mostrado en el diálogo o en la consola del navegador (especialmente
