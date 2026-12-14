@@ -231,7 +231,7 @@ informa en el diálogo con el módulo y el archivo.
 ### Paso 6 — Notificar problemas { #step-6-report-problems }
 
 Si algo se comporta distinto que en la interfaz clásica, o ve `"<api> is not implemented yet"`,
-[notifíquelo](#reporting-issues). No modifique la nueva interfaz en su entorno.
+[notifíquelo](#reporting-issues).
 
 **Regla de mantenimiento.** A partir de entonces, todo cambio en el archivo de `js/` de un proceso se publica con el
 mismo cambio en su archivo de `newui/`, en el mismo módulo.

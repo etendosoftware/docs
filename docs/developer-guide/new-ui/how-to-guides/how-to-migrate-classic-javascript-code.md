@@ -222,7 +222,7 @@ file.
 ### Step 6 — Report problems
 
 If something behaves differently from the classic UI, or you see `"<api> is not implemented yet"`,
-[report it](#reporting-issues). Do not patch the new UI in your environment.
+[report it](#reporting-issues).
 
 **Maintenance rule.** From then on, every change to the `js/` file of a process ships with the same change to its
 `newui/` file, in the same module.
