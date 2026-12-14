@@ -159,8 +159,9 @@ The new UI does not run SmartClient. Three kinds of Classic code need a change:
    fields in a popup, `grid.setRowActions(...)` for buttons in a grid row, and a
    [module component](#popups-of-your-own-module-components) for a popup with its own layout or behaviour.
 2. **The `isc` members** the new UI offers are `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
-   `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt` and
-   `isc.clearPrompt`. Any other member is `undefined`.
+   `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt`,
+   `isc.clearPrompt`, `isc.OBRestDataSource.getDummyCriterion()` and `isc.OBTextItem.create(...)`. Any other member
+   is `undefined`.
 3. **SmartClient methods of arrays and strings.** SmartClient adds methods to every array and string, and Classic
    code uses them without noticing. In the new UI they throw an error — or, worse, `find` and `findIndex` exist
    natively with another meaning and return `undefined` without an error. Replace them with the native ones:
@@ -367,6 +368,7 @@ Anything the new UI does not implement throws `"<api> is not implemented yet"` i
 | Arrays and strings | SmartClient methods on every array and string | native methods only |
 | Messages | HTML with inline `onclick` | formatting tags only; links as message actions |
 | Text parameter change | fires when the field loses the focus | fires while typing, after a short pause |
+| A server action fails in `OB.RemoteCallManager.call` | warning "Error occured: …", then the callback runs with no data | the same warning; the callback runs when the user closes it |
 | Window customizations | field changes, toolbar buttons and displays of windows | not covered by this guide: it applies to the JavaScript of Defined Processes only |
 
 ---

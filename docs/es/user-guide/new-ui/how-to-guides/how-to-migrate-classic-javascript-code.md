@@ -165,8 +165,9 @@ La nueva UI no ejecuta SmartClient. Tres tipos de código de Classic necesitan u
    `grid.setRowActions(...)` para botones en una fila de la grilla y un
    [componente de módulo](#popups-of-your-own-module-components) para un popup con diseño o comportamiento propios.
 2. **Los miembros de `isc`** que ofrece la nueva UI son `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
-   `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt` e
-   `isc.clearPrompt`. Cualquier otro miembro es `undefined`.
+   `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt`,
+   `isc.clearPrompt`, `isc.OBRestDataSource.getDummyCriterion()` e `isc.OBTextItem.create(...)`. Cualquier otro
+   miembro es `undefined`.
 3. **Métodos de SmartClient en arreglos y textos.** SmartClient agrega métodos a todos los arreglos y textos, y el
    código de Classic los usa sin notarlo. En la nueva UI lanzan un error — o, peor, `find` y `findIndex` existen
    de forma nativa con otro significado y devuelven `undefined` sin error. Reemplácelos por los nativos:
@@ -379,6 +380,7 @@ Lo que la nueva UI no implementa lanza `"<api> is not implemented yet"` en lugar
 | Arreglos y textos | métodos de SmartClient en todos los arreglos y textos | solo métodos nativos |
 | Mensajes | HTML con `onclick` en línea | solo etiquetas de formato; enlaces como acciones del mensaje |
 | Cambio de un parámetro de texto | se dispara al salir del campo | se dispara mientras se escribe, tras una pausa breve |
+| Falla una acción del servidor en `OB.RemoteCallManager.call` | aviso "Error occured: …" y luego el callback se ejecuta sin datos | el mismo aviso; el callback se ejecuta cuando el usuario lo cierra |
 | Personalizaciones de ventanas | cambios de campos, botones de la barra de herramientas y visualizaciones de ventanas | no las cubre esta guía: se aplica solo al JavaScript de los Procesos definidos |
 
 ---
