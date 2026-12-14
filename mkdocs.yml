@@ -689,7 +689,7 @@ plugins:
                 - Etendo UI Library: "https://main--65785998e8389d9993e8ec4c.chromatic.com"
               - New UI:
                 - How to Guides:
-                  - How to Migrate Classic Process JavaScript: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
+                  - How to Migrate Process JavaScript to the New UI: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
             - What's New:
               - ✨ Etendo News: whats-new/etendo-news.md
               - Etendo Release Cycle: whats-new/etendo-release-cycle.md
@@ -1737,7 +1737,7 @@ nav:
       - Etendo UI Library: "https://main--65785998e8389d9993e8ec4c.chromatic.com"
     - New UI:
       - How to Guides:
-        - How to Migrate Classic Process JavaScript: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
+        - How to Migrate Process JavaScript to the New UI: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
   - What's New:
     - ✨ Etendo News: whats-new/etendo-news.md
     - Etendo Release Cycle: whats-new/etendo-release-cycle.md

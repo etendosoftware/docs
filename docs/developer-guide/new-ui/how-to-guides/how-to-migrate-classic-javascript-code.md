@@ -9,27 +9,26 @@ tags:
 status: new
 ---
 
-# How to Migrate Classic Process JavaScript to the New UI
+# How to Migrate Process JavaScript from the Classic UI to the New UI
 
 ## Overview
 
-In **Etendo Classic**, a *Defined Process* (a process configured in the Application Dictionary, with or
-without parameters) can carry hand-written JavaScript that customizes its dialog: pre-filling fields
-when it opens, validating and transforming input as the user types, gating execution behind a
-confirmation, showing in-dialog banners, launching nested processes, or post-processing the server
-response. In Classic this JavaScript lives in the module's `web/<java package>/js/` folder and runs inside the
-SmartClient runtime.
+In **Etendo Classic**, a *Defined Process* (a process configured in the Application Dictionary, with or without
+parameters) can carry hand-written JavaScript that customizes its dialog: pre-filling fields when it opens, validating
+and transforming input as the user types, gating execution behind a confirmation, showing in-dialog banners, launching
+nested processes, or post-processing the server response. In the classic UI this JavaScript lives in the module's
+`web/<java package>/js/` folder and runs inside the SmartClient runtime.
 
-The **new Workspace UI** reproduces that behavior **without SmartClient**. It runs the JavaScript against a
-curated context that emulates the Classic APIs the scripts expect (`view`, `form`, `item`, `grid`, `OB`, the
-dialogs), and binds it to the processes through the **same function names** the Application Dictionary already
-stores for Classic.
+The **new Workspace UI** reproduces that behavior **without SmartClient**. It runs the JavaScript against a curated
+context that emulates the classic UI APIs the scripts expect (`view`, `form`, `item`, `grid`, `OB`, the dialogs), and
+binds it to the processes through the **same function names** the Application Dictionary already stores for the
+classic UI.
 
-This guide explains **how to migrate the JavaScript of your own Defined Processes** so they keep their behavior in
-the new UI. Until it is migrated, the Classic JavaScript of a process does **not** run in the new UI.
+This guide explains **how to migrate the JavaScript of your own Defined Processes** so they keep their behavior in the
+new UI. Until it is migrated, the classic UI JavaScript of a process does **not** run in the new UI.
 
 !!! info "Scope and responsibilities"
-    This guide targets developers who migrate the Classic JavaScript of their own modules. The work is
+    This guide targets developers who migrate the classic UI JavaScript of their own modules. The work is
     self-service:
 
     1. Write the New UI file of your module **following this guide** (by hand, or with the
@@ -40,13 +39,13 @@ the new UI. Until it is migrated, the Classic JavaScript of a process does **not
 
 ---
 
-## Background: the five Classic hook points
+## Background: the five hook points of the classic UI
 
-A Classic Defined Process attaches behavior at up to five points. Each one is a function whose **name** is stored
-in the Application Dictionary:
+In the classic UI, a Defined Process attaches behavior at up to five points. Each one is a function whose **name** is
+stored in the Application Dictionary:
 
-| # | Hook | Fires when | Classic field (Application Dictionary) |
-| - | ---- | ---------- | -------------------------------------- |
+| # | Hook | Fires when | Field (Application Dictionary) |
+| - | ---- | ---------- | ------------------------------ |
 | 1 | `onLoad` | The process dialog opens | Process › **On Load Function** |
 | 2 | `onProcess` | The user presses the execute / OK button | Process › **Client Side Validation** |
 | 3 | `onRefresh` | The dialog needs to re-pull its data (e.g. after a nested process closes) | Process › **On Refresh Function** |
@@ -57,29 +56,28 @@ A grid parameter can also name a **selection function** (on the tab of its windo
 and a **change function** for each column. A **manual** process (UI pattern *Manual*) names a JavaScript
 **Handler** that the button calls instead of opening a dialog.
 
-Beyond these entry points, a Classic file is a single JavaScript *module*: the entry points call shared helpers,
+Beyond these entry points, a classic UI file is a single JavaScript *module*: the entry points call shared helpers,
 constants, and state declared in the same file.
 
-The **goal of migration is behavioral parity**: a migrated process must behave the same as its Classic
-counterpart.
+The **goal of migration is behavioral parity**: a migrated process must behave the same as its classic UI counterpart.
 
 ---
 
 ## Where the migrated code goes
 
-The migrated code goes in **files of your module**: `web/<java package>/newui/*.js`, next to the Classic `js/`
+The migrated code goes in **files of your module**: `web/<java package>/newui/*.js`, next to the classic UI `js/`
 folder. The new UI binds them by the function names the Application Dictionary already stores, calls your functions
-with their Classic arguments and `this`, and receives them with the module, like any other web resource. They cover
+with their classic UI arguments and `this`, and receives them with the module, like any other web resource. They cover
 the five hooks, the grid selection, validator and column change functions, and the handlers of manual processes.
 
 You do not change anything in the Application Dictionary.
 
-A process whose Classic function is not defined by any module file keeps working as it does today: for example,
-an `onProcess` with no New UI function still runs the process's Java class.
+A process whose classic UI function is not defined by any module file keeps working as it does today: for example, an
+`onProcess` with no New UI function still runs the process's Java class.
 
 !!! info "Availability"
-    Module files and the Classic calling conventions are available from **Etendo 27**, the first release of the
-    new UI. Update the core, the new UI and its modules together.
+    Module files and the classic UI calling conventions are available from **Etendo 27**, the first release of the new
+    UI. Update the core, the new UI and its modules together.
 
 ---
 
@@ -87,12 +85,12 @@ an `onProcess` with no New UI function still runs the process's Java class.
 
 ### Step 1 — Create the folder and its manifest
 
-Create `web/<your module's java package>/newui/` in your module, next to the Classic `js/` folder, with a
+Create `web/<your module's java package>/newui/` in your module, next to the classic UI `js/` folder, with a
 `manifest.json` that lists the files in load order:
 
 ```text
 modules/com.acme.sales/web/com.acme.sales/
-  js/acme-invoice.js            ← Classic (unchanged)
+  js/acme-invoice.js            ← classic UI (unchanged)
   newui/
     manifest.json
     acme-invoice.js             ← New UI
@@ -105,19 +103,19 @@ modules/com.acme.sales/web/com.acme.sales/
 - Only plain `.js` file names are accepted (no folders, no `..`).
 - A module whose processes show a popup of their own also lists its style sheets: `"styles": ["acme-scanner.css"]`
   (see [Popups of your own: module components](#popups-of-your-own-module-components)).
-- Classic never loads `newui/`, and the new UI never loads `js/`.
-- Files of a module run after those of the modules it depends on, so a module can redefine a function of a module
-  it depends on, as in Classic.
+- The classic UI never loads `newui/`, and the new UI never loads `js/`.
+- Files of a module run after those of the modules it depends on, so a module can redefine a function of a module it
+  depends on, as in the classic UI.
 
-### Step 2 — Adapt the functions, keeping their Classic names { #step-2-copy-the-functions-with-their-classic-names }
+### Step 2 — Adapt the functions, keeping their classic UI names { #step-2-copy-the-functions-with-their-classic-names }
 
 Write in the New UI file the functions the Application Dictionary names, and the helpers and constants they use.
-**Keep their names, their arguments and their use of `this`**: the new UI calls them as Classic does (see
-[Calling conventions](#calling-conventions)). The goal is the same behavior, not the same text: keep the Classic code
-where the new UI supports it and rewrite the rest so that it has the same effect on the dialog.
+**Keep their names, their arguments and their use of `this`**: the new UI calls them as the classic UI does (see
+[Calling conventions](#calling-conventions)). The goal is the same behavior, not the same text: keep the classic UI
+code where the new UI supports it and rewrite the rest so that it has the same effect on the dialog.
 
-The Classic file stays as it is, because Classic keeps loading it: each customization ends up with **two files**,
-`js/` for Classic and `newui/` for the new UI, and a later change of behavior is made in both.
+The classic UI file stays as it is, because the classic UI keeps loading it: each customization ends up with **two
+files**, `js/` for the classic UI and `newui/` for the new UI, and a later change of behavior is made in both.
 
 ```javascript
 // newui/acme-invoice.js
@@ -144,25 +142,25 @@ OB.ACME.Invoice.validate = function (view, actionHandlerCall, clientSideValidati
 };
 ```
 
-The functions and constants of one file see each other, as in Classic. Each file runs on its own, though: when two
-files of your module need the same helper, define it on your module's namespace (`OB.ACME.Utils.format = …`) in a
+The functions and constants of one file see each other, as in the classic UI. Each file runs on its own, though: when
+two files of your module need the same helper, define it on your module's namespace (`OB.ACME.Utils.format = …`) in a
 file listed first in the manifest, and call it through that namespace.
 
 ### Step 3 — Remove the SmartClient code
 
-The new UI does not run SmartClient. Three kinds of Classic code need a change:
+The new UI does not run SmartClient. Three kinds of classic UI code need a change:
 
 1. **SmartClient classes, popups and forms** (`isc.ClassFactory.defineClass`, `isc.OBPopup`, `isc.DynamicForm`,
-   `isc.OBGrid`, …) cannot run. A file that defines them at its top level **fails to load**, and every process of
-   the file is left without its functions (the new UI tells the administrator which file failed). Keep them in
-   the Classic file only, and use the new UI equivalents: `openDynamicForm({ title, fields })` for a form of plain
-   fields in a popup, `grid.setRowActions(...)` for buttons in a grid row, and a
+   `isc.OBGrid`, …) cannot run. A file that defines them at its top level **fails to load**, and every process of the
+   file is left without its functions (the new UI tells the administrator which file failed). Keep them in the classic
+   UI file only, and use the new UI equivalents: `openDynamicForm({ title, fields })` for a form of plain fields in a
+   popup, `grid.setRowActions(...)` for buttons in a grid row, and a
    [module component](#popups-of-your-own-module-components) for a popup with its own layout or behaviour.
 2. **The `isc` members** the new UI offers are `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
    `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt`,
    `isc.clearPrompt`, `isc.OBRestDataSource.getDummyCriterion()` and `isc.OBTextItem.create(...)`. Any other member
    is `undefined`.
-3. **SmartClient methods of arrays and strings.** SmartClient adds methods to every array and string, and Classic
+3. **SmartClient methods of arrays and strings.** SmartClient adds methods to every array and string, and classic UI
    code uses them without noticing. In the new UI they throw an error — or, worse, `find` and `findIndex` exist
    natively with another meaning and return `undefined` without an error. Replace them with the native ones:
 
@@ -200,7 +198,7 @@ node scripts/ui-extensions/migrate.cjs lint --erp <etendo root> --module <java p
 # The same rules as ESLint "no-restricted-syntax" entries, for your module's .eslintrc.json
 node scripts/ui-extensions/migrate.cjs lint --erp <etendo root> --print-eslint
 
-# Classic script API your modules' JavaScript uses that the new UI does not offer yet, the most used first
+# Classic UI script API your modules' JavaScript uses that the new UI does not offer yet, the most used first
 node scripts/ui-extensions/migrate.cjs inventory --erp <etendo root>
 node scripts/ui-extensions/migrate.cjs inventory --erp <etendo root> --web <deployed context>/web   # JAR modules too
 ```
@@ -213,10 +211,10 @@ node scripts/ui-extensions/migrate.cjs inventory --erp <etendo root> --web <depl
 
 ### Step 5 — Deploy and validate
 
-Run `./gradlew smartbuild` and **reload the new UI page**: the files are picked up on the next reload, with no
-new UI rebuild and no Tomcat restart. Then open each process in the new UI and compare it side by side with
-Classic: the dialog opens with the same values, each change reacts the same, grids load and validate the same,
-and the execution gives the same result.
+Run `./gradlew smartbuild` and **reload the new UI page**: the files are picked up on the next reload, with no new UI
+rebuild and no Tomcat restart. Then open each process in the new UI and compare it side by side with the classic UI:
+the dialog opens with the same values, each change reacts the same, grids load and validate the same, and the
+execution gives the same result.
 
 In the browser developer tools the files appear as `newui/<java package>/<file>`, so you can set breakpoints in
 them. A file that fails to load, or a function that throws, is reported in the dialog with the module and the
@@ -224,19 +222,19 @@ file.
 
 ### Step 6 — Report problems
 
-If something behaves differently from Classic, or you see `"<api> is not implemented yet"`,
+If something behaves differently from the classic UI, or you see `"<api> is not implemented yet"`,
 [report it](#reporting-issues). Do not patch the new UI in your environment.
 
-**Maintenance rule.** From then on, every change to the Classic JavaScript of a process ships with the same change
+**Maintenance rule.** From then on, every change to the classic UI JavaScript of a process ships with the same change
 to its New UI file, in the same module.
 
 ---
 
 ## Calling conventions
 
-The new UI calls each function **as Classic does**, chosen by how the function is bound:
+The new UI calls each function **as the classic UI does**, chosen by how the function is bound:
 
-| Hook | How the new UI calls a function bound by its Classic name |
+| Hook | How the new UI calls a function bound by its classic UI name |
 | ---- | --------------------------------------------------------- |
 | `onLoad` | `fn(view)`, with `this = view`. The process metadata is `view.processDefinition` |
 | `onProcess` | `fn(view, actionHandlerCall, clientSideValidationFail, additionalInfo)`, with `this = view` |
@@ -248,15 +246,15 @@ The new UI calls each function **as Classic does**, chosen by how the function i
 | Grid column change function | `fn(item, view, form, grid)`, after an edit |
 | Manual process handler | `handler(params, standardWindow)`, with `this = params` |
 
-**`onProcess`.** As in Classic, the function decides by calling one of its two functions, at once or later (after
-a `confirm`, or in a server callback):
+**`onProcess`.** As in the classic UI, the function decides by calling one of its two functions, at once or later
+(after a `confirm`, or in a server callback):
 
 - `actionHandlerCall()` runs the process as the standard execution would (with the pressed button's value), and
   the dialog shows its result;
 - `clientSideValidationFail()` stops: nothing runs, no message is added (show your own, if any) and the dialog
   stays open.
 
-A function that calls neither leaves the execution pending, as in Classic.
+A function that calls neither leaves the execution pending, as in the classic UI.
 
 **Manual processes.** The handler runs with no parameter dialog. `params` has `processId`, `windowId`,
 `windowTitle`, `uiPattern`, `actionHandler`, `button.closeProcessPopup()` (reloads the tab) and
@@ -268,23 +266,23 @@ handler that answers later (after a `confirm`, in a server callback) **returns a
 done**, so its messages still reach the window.
 
 **Several change functions for one parameter.** `OB.OnChangeRegistry.register(processId, '<column name>', fn, id)`
-adds change functions to a parameter of a process, besides the one the Application Dictionary names, as in
-Classic: they run in ascending `fn.sort` order (100 when not set), the dictionary function takes part as `'default'`
-with sort 50, and one returning `false` stops the rest. Register them from the module file.
+adds change functions to a parameter of a process, besides the one the Application Dictionary names, as in the classic
+UI: they run in ascending `fn.sort` order (100 when not set), the dictionary function takes part as `'default'` with
+sort 50, and one returning `false` stops the rest. Register them from the module file.
 
 **Functions written with the New UI arguments.** A function marked as `OB.NewUI.newUiSignature(fn)` gets the
-[New UI arguments](#the-new-ui-arguments) even when bound by its Classic name. You do
-not need it for code that comes from a Classic file. A hook with **no Classic name** at all can be defined by
-identifier, also with the New UI arguments: `OB.NewUI.processes['<process id>'].onLoad = (process, view) => { … }` or
+[New UI arguments](#the-new-ui-arguments) even when bound by its classic UI name. You do not need it for code that
+comes from a classic UI file. A hook with **no classic UI name** at all can be defined by identifier, also with the
+New UI arguments: `OB.NewUI.processes['<process id>'].onLoad = (process, view) => { … }` or
 `OB.NewUI.parameters['<parameter id>'].onGridLoad = (grid, view) => { … }`.
 
 ---
 
 ## Popups of your own: module components
 
-When a Classic process opens a popup of its own (a subclass of `isc.OBPopup` with a scanner, a chooser, a custom
-grid), the new UI version is a **module component**: a React function component written in the `newui/` folder of
-your module, as the Classic popup is written in its `js/` folder. The new UI does not need any change.
+When a process of the classic UI opens a popup of its own (a subclass of `isc.OBPopup` with a scanner, a chooser, a
+custom grid), the new UI version is a **module component**: a React function component written in the `newui/` folder
+of your module, as in the classic UI popup is written in its `js/` folder. The new UI does not need any change.
 
 ```javascript
 OB.ACME = OB.ACME || {};
@@ -310,7 +308,7 @@ OB.NewUI.components.register('ACME_Scanner', function (props) {
   </div>`;
 });
 
-// The Classic handler of the manual process opens it and awaits the result.
+// The classic UI handler of the manual process opens it and awaits the result.
 OB.ACME.Process = OB.ACME.Process || {};
 OB.ACME.Process.scan = async function (params, view) {
   const record = params.button.contextView.viewGrid.getSelectedRecords()[0];
@@ -343,25 +341,25 @@ OB.ACME.Process.scan = async function (params, view) {
 
 | Capability | What it gives migrated scripts |
 | ---------- | ------------------------------ |
-| **The `view` object** | Mirrors the Classic `OBStandardView`. Context (`view.theForm`, `view.messageBar`, `view.getContextInfo()`, `view.parentWindow`, `view.sourceView`, `view.processDefinition`, …) is always available; action methods (`view.refresh()`, `view.openProcess(...)`, `view.fireOnPause(...)`, the footer buttons and their `action`, the OK button) inside the hooks that need them. |
-| **`form` and `item`** | `form.getItem(name)`, `form.getValue(name)`, `form.getValues()` (keyed by column name, as Classic), `form.getField(...)` / `getFields()`. Items: `getValue()` / `setValue(v)`, `getElementValue()`, `show()` / `hide()` / `isVisible()`, `setRequired(bool)` / `setDisabled(bool)`, `title` / `setTitle(text)`, `valueMap` / `setValueMap(map)` / `getValueMap()`, `setValueFromRecord({ id, _identifier })`, `setValueProgrammatically(v)`, `clearValue()`. `item.name` is the **column name**. An item is the same object in every hook of the dialog, so a property you set on it is kept. Numeric parameters return real `number`s. |
+| **The `view` object** | Mirrors the classic UI `OBStandardView`. Context (`view.theForm`, `view.messageBar`, `view.getContextInfo()`, `view.parentWindow`, `view.sourceView`, `view.processDefinition`, …) is always available; action methods (`view.refresh()`, `view.openProcess(...)`, `view.fireOnPause(...)`, the footer buttons and their `action`, the OK button) inside the hooks that need them. |
+| **`form` and `item`** | `form.getItem(name)`, `form.getValue(name)`, `form.getValues()` (keyed by column name, as in the classic UI), `form.getField(...)` / `getFields()`. Items: `getValue()` / `setValue(v)`, `getElementValue()`, `show()` / `hide()` / `isVisible()`, `setRequired(bool)` / `setDisabled(bool)`, `title` / `setTitle(text)`, `valueMap` / `setValueMap(map)` / `getValueMap()`, `setValueFromRecord({ id, _identifier })`, `setValueProgrammatically(v)`, `clearValue()`. `item.name` is the **column name**. An item is the same object in every hook of the dialog, so a property you set on it is kept. Numeric parameters return real `number`s. |
 | **Embedded grids** | Selection (`getSelectedRecords`, `getSelectedRecord`, `selectedIds`, `selectRecord`, …), rows (`getRecord`, `grid.data` with `getLength()`, `get(i)`, `getRange(start, end)` — a range past the loaded rows asks for the next page), edit values (`setEditValue`, `getEditValues`, `getEditedCell`), `refreshGrid()`, `setCriteria(...)`, `disable()` / `enable()`, `show()` / `hide()`, per-row buttons (`setRowActions`), and `fireOnPause`. A property you set on a grid is kept across its handles. |
-| **Server calls** | `OB.RemoteCallManager.call(handler, data, params, callback)` with the Classic callback, `OB.Datasource.create(...).fetchData(...)`, and the helpers `callAction`, `callDatasource`, `callServlet`. |
-| **Dialogs and prompt** | `isc.confirm` / `ask` / `warn` / `say` with the Classic callback (or as promises); `isc.showPrompt(text)` / `isc.clearPrompt()` while waiting for the server. |
+| **Server calls** | `OB.RemoteCallManager.call(handler, data, params, callback)` with the classic UI callback, `OB.Datasource.create(...).fetchData(...)`, and the helpers `callAction`, `callDatasource`, `callServlet`. |
+| **Dialogs and prompt** | `isc.confirm` / `ask` / `warn` / `say` with the classic UI callback (or as promises); `isc.showPrompt(text)` / `isc.clearPrompt()` while waiting for the server. |
 | **In-dialog message bar** | `view.messageBar.setMessage(type, title, text, actions?)` with `isc.OBMessageBar.TYPE_*` / `OB.MessageBar.TYPE_*`. |
 | **Nested processes** | `view.openProcess(params)` opens another process dialog on top; the parent's `onRefresh` runs when it closes. |
 | **The `OB` namespace** | `OB.I18N.getLabel`, `OB.PropertyStore`, `OB.Format`, `OB.Utilities.Number.JSToOBMasked`, `OB.Utilities.Action.set/execute/executeJSON`, `OB.Utilities.encodeXMLEscape`, `OB.Utilities.getLocationUrlWithoutFragment`, `OB.Application.contextUrl`, `OB.Constants`, `OB.User`, `OB.OnChangeRegistry`. |
 | **`isc` utilities** | `isc.isA.*`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`. |
-| **Decimal arithmetic** | The Classic `BigDecimal` (`add`, `subtract`, `multiply`, `divide`, `compareTo`, `setScale`, …). Never rewrite money math with `Number` / `parseFloat`. |
+| **Decimal arithmetic** | The classic UI `BigDecimal` (`add`, `subtract`, `multiply`, `divide`, `compareTo`, `setScale`, …). Never rewrite money math with `Number` / `parseFloat`. |
 | **Popup forms** | `openDynamicForm({ title, fields })` opens a form with text, check and list fields and returns the values, or `null` when cancelled. |
 | **Popups of your own** | `OB.NewUI.components.register(name, Component)` and `openComponent(name, props)`: a React component written in your module, with the new UI building blocks ([module components](#popups-of-your-own-module-components)). |
 | **New UI-only results** | An `onLoad` may return a map of values to set; an `onProcess` may return `{ type: 'openUrl', url, … }` to open a page (`refreshOnClose: true` refreshes the launching tab when that window closes) or `{ type: 'directExecute' }`. |
 
 Anything the new UI does not implement throws `"<api> is not implemented yet"` instead of failing silently.
 
-## Differences with Classic
+## Differences with the Classic UI
 
-| Area | Classic | New UI |
+| Area | Classic UI | New UI |
 | ---- | ------- | ------ |
 | Loading | the module files load once, on one global `OB` | the `newui/` files run once per dialog opening, on that dialog's `OB` |
 | SmartClient | classes, popups, forms, cell components | not available (see [Step 3](#step-3-remove-the-smartclient-code)); popups of your own are [module components](#popups-of-your-own-module-components) |
@@ -375,7 +373,7 @@ Anything the new UI does not implement throws `"<api> is not implemented yet"` i
 
 ## The New UI arguments
 
-Code adapted from a Classic file does not need this section: it keeps the Classic arguments. It applies to the
+Code adapted from a classic UI file does not need this section: it keeps the classic UI arguments. It applies to the
 functions marked with `OB.NewUI.newUiSignature(fn)` and to the ones defined by identifier (see
 [Calling conventions](#calling-conventions)).
 
@@ -388,7 +386,7 @@ functions marked with `OB.NewUI.newUiSignature(fn)` and to the ones defined by i
 | `onGridLoad` | `(grid, view, parameters) => { … }` | nothing |
 
 `process` is the definition of the process. In `onProcess`, `await view.executeProcess()` does what
-`actionHandlerCall()` does in Classic:
+`actionHandlerCall()` does in the classic UI:
 
 ```javascript
 OB.NewUI.processes['<process id>'] = {
@@ -408,16 +406,16 @@ error stops it.
 !!! warning "The `EM_ETMETA_*` fields no longer exist"
     Earlier versions of the new UI could also run code pasted into `EM_ETMETA_*` fields of the process and its
     parameters. Those fields were removed in **Etendo 27**. If you used them, move each script to a module file
-    **before** updating: define it under the Classic name of its hook, wrapped in `OB.NewUI.newUiSignature(...)`, and
-    place the shared functions in the same file.
+    **before** updating: define it under the classic UI name of its hook, wrapped in `OB.NewUI.newUiSignature(...)`,
+    and place the shared functions in the same file.
 
 ---
 
 ## Migrating with an AI assistant
 
-The **migration skill** packs this guide as instructions for an AI assistant: given a Classic JavaScript file of a
-Defined Process, it writes the New UI module file (`newui/` file and `manifest.json`), replaces the SmartClient
-code, flags anything the new UI does not offer, and gives you a manual test checklist.
+The **migration skill** packs this guide as instructions for an AI assistant: given a classic UI JavaScript file of a
+Defined Process, it writes the New UI module file (`newui/` file and `manifest.json`), replaces the SmartClient code,
+flags anything the new UI does not offer, and gives you a manual test checklist.
 
 [:material-download: Download the migration skill (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
 
@@ -430,22 +428,22 @@ The zip contains one folder, `migrate-classic-js-to-new-ui/`, with a `SKILL.md` 
   first message of the conversation, then ask for the migration.
 
 !!! warning "Review what the assistant writes"
-    The skill is a help, not a supported tool: its output is a **draft to verify**. Read the file it writes, run
-    the [check](#step-4-check-the-file) and every item of its manual test checklist, and
-    [report](#reporting-issues) what does not behave like Classic. No support is given for problems of the
-    assistant itself.
+    The skill is a help, not a supported tool: its output is a **draft to verify**. Read the file it writes, run the
+    [check](#step-4-check-the-file) and every item of its manual test checklist, and [report](#reporting-issues) what
+    does not behave like the classic UI. No support is given for problems of the assistant itself.
 
 ---
 
 ## Reporting issues
 
-A good report is the most valuable thing you can produce when a migration does not behave like Classic. Include:
+A good report is the most valuable thing you can produce when a migration does not behave like the classic UI.
+Include:
 
 - **The process** — name and `obuiapp_process_id`.
 - **The function** involved (`onLoad`, `onProcess`, a parameter's `onChange`, a grid function, a manual handler)
   and the module file that defines it.
 - **Steps to reproduce** — exactly what you did in the dialog.
-- **Expected vs actual** — what Classic does vs what the new UI does.
+- **Expected vs actual** — what the classic UI does vs what the new UI does.
 - **Any error text** shown in the dialog or the browser console (especially `"<api> is not implemented yet"`,
   which names the missing capability), and the `inventory` lines of the APIs you use.
 - **The migrated code** of that function.
