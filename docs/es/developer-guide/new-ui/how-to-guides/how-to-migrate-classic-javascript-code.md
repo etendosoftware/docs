@@ -34,7 +34,7 @@ en la nueva interfaz, donde el JavaScript sin migrar **no** se ejecuta.
 
     1. Escribir el archivo de la nueva interfaz de su módulo **siguiendo esta guía** (a mano, o con el
        [skill de migración](#migrating-with-an-ai-assistant) en su asistente de IA).
-    2. Revisarlo con las [herramientas de migración](#step-4-check-the-file).
+    2. Opcionalmente, [revisarlo](#step-4-check-the-file) antes de desplegarlo.
     3. **Validar el resultado manualmente** en el diálogo en ejecución.
     4. Si algo no funciona, **notificar el problema** — describir exactamente qué falla y dónde.
 
@@ -191,30 +191,31 @@ Dos reglas más:
 - **Los mensajes son texto plano, con enlaces como acciones.** La barra de mensajes conserva solo las etiquetas de
   formato y descarta los `onclick` en línea: los enlaces van en las `actions` del mensaje.
 
-### Paso 4 — Revisar el archivo { #step-4-check-the-file }
+### Paso 4 — Revisar el archivo (opcional) { #step-4-check-the-file }
 
-El repositorio de la nueva interfaz
-([`com.etendorx.workspace-ui`](https://github.com/etendosoftware/com.etendorx.workspace-ui){target="_blank"}) incluye
-las herramientas de migración. Clónelo junto a su instalación de Etendo, ejecute `pnpm install` y, desde su raíz:
+Este paso no es obligatorio, pero encuentra problemas antes de abrir el diálogo, incluido uno que no da ningún error en
+el navegador: `find` y `findIndex` llamados a la manera de SmartClient.
+
+[:material-download: Descargar la revisión (newui-check.cjs)](../../../assets/developer-guide/new-ui/how-to-guides/newui-check.cjs){ download="newui-check.cjs" }
+
+Es un único archivo que solo necesita [Node.js](https://nodejs.org){target="_blank"} 18 o posterior. Lee los archivos
+de su instalación de Etendo y no los modifica. Ejecútelo desde la carpeta donde lo guardó:
 
 ```bash
-# Métodos de SmartClient y miembros de isc que todavía usan los archivos newui de un módulo, con su reemplazo
-node scripts/ui-extensions/migrate.cjs lint --erp <raíz de etendo> --module <paquete java>
-
-# Las mismas reglas como entradas "no-restricted-syntax" de ESLint, para el .eslintrc.json de su módulo
-node scripts/ui-extensions/migrate.cjs lint --erp <raíz de etendo> --print-eslint
+# Código de SmartClient que todavía usan los archivos newui de un módulo, con su reemplazo
+node newui-check.cjs lint --erp <raíz de etendo> --module <paquete java>
 
 # APIs que usa el JavaScript de sus módulos y que la nueva interfaz aún no ofrece, de más a menos usadas
-node scripts/ui-extensions/migrate.cjs inventory --erp <raíz de etendo>
-node scripts/ui-extensions/migrate.cjs inventory --erp <raíz de etendo> --web <contexto desplegado>/web   # también módulos JAR
+node newui-check.cjs inventory --erp <raíz de etendo>
 ```
 
 - `lint` no informa `.add(`, porque `BigDecimal` también lo tiene: revise esas llamadas a mano.
 - Una API que lista el `inventory` todavía no se ofrece: usarla lanza `"<api> is not implemented yet"`. Es una
   carencia que hay que [notificar](#reporting-issues), no algo que resolver por su cuenta.
-- Para aplicar las mismas reglas en su editor y en su CI, agregue al `.eslintrc.json` de su módulo una entrada en
-  `overrides` para `"**/web/*/newui/*.js"` con las reglas `no-restricted-syntax` impresas (`etendo_core` tiene la
-  misma entrada).
+- La lista de APIs disponibles corresponde a una versión de la nueva interfaz: vuelva a descargar el archivo cuando
+  actualice.
+- Si su módulo usa ESLint, `node newui-check.cjs lint --erp <raíz de etendo> --print-eslint` imprime las mismas reglas
+  para su `.eslintrc.json`, para aplicarlas en su editor y en su CI.
 
 ### Paso 5 — Desplegar y validar { #step-5-deploy-and-validate }
 
@@ -305,11 +306,11 @@ OB.NewUI.components.register('ACME_Scanner', function (props) {
   const { React, html, ui, labels } = props.kit;
   const t = React.useMemo(() => labels(OB.ACME.LABELS), [props.kit]);
   const [code, setCode] = React.useState('');
-  return html`<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-lg flex flex-col gap-4">
-      <h3 className="text-lg font-bold">${t('title')}</h3>
+  return html`<div className="acme-overlay">
+    <div className="acme-card">
+      <h3 className="acme-title">${t('title')}</h3>
       <${ui.FormInput} id="acme-code" label="Code" value=${code} onChange=${(e) => setCode(e.target.value)} />
-      <div className="flex justify-end gap-3">
+      <div className="acme-actions">
         <${ui.Button} variant="outlined" size="large" onClick=${() => props.onClose()}>${t('cancel')}</${ui.Button}>
         <${ui.Button} variant="filled" size="large" onClick=${() => props.onClose({ code })}>${t('done')}</${ui.Button}>
       </div>
@@ -328,6 +329,14 @@ OB.ACME.Process.scan = async function (params, view) {
 };
 ```
 
+```css
+/* newui/acme-scanner.css, declarado en el manifiesto: "styles": ["acme-scanner.css"] */
+.acme-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); }
+.acme-card { display: flex; flex-direction: column; gap: 1rem; width: 28rem; max-width: 100%; padding: 1rem; border-radius: 0.5rem; background: #fff; }
+.acme-title { font-size: 1.125rem; font-weight: 700; }
+.acme-actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
+```
+
 - **`html`** escribe JSX como una cadena de plantilla, sin compilación: `<${ui.Button} onClick=${go}>OK</${ui.Button}>`.
   Use los nombres de atributo de React (`className`, `htmlFor`) y ponga cada valor dentro de `${…}`.
 - **`openComponent(nombre, props)`** muestra el componente en el diálogo del proceso y se resuelve con el valor que el
@@ -336,11 +345,10 @@ OB.ACME.Process.scan = async function (params, view) {
   `ui.FormInput`, `ui.BarcodeInputRow`, `ui.ErrorAlert`, `ui.ConfirmDialog`, `ui.icons`…), `callAction`, `OB`,
   `labels(diccionario)` (textos según el idioma del usuario), `notify({ type, title, text, link })` (la notificación
   de la ventana) y `openTab(tabId, recordId)`.
-- **Estilos.** La nueva interfaz compila solo las clases de estilo que usa su propio código. Su módulo entrega el CSS
-  de sus componentes: genérelo con `scripts/ui-extensions/module-css.mjs` del repositorio de la nueva interfaz
-  (compila las clases que usan sus archivos con el mismo tema), o escriba CSS simple con nombres de clase prefijados
-  por su módulo, y liste los archivos en `"styles"` del manifiesto. El CSS generado se aplica solo dentro de los
-  componentes de los módulos, por lo que nunca cambia el resto de la aplicación.
+- **Estilos.** Arme el popup con las piezas del kit, que ya tienen el aspecto de la nueva interfaz, y escriba CSS simple
+  para su disposición, como en el ejemplo. Liste el archivo en `"styles"` del manifiesto y empiece cada nombre de clase
+  con el prefijo de su módulo, porque la hoja de estilos se aplica a toda la página. No cuente con las clases
+  utilitarias de la nueva interfaz (Tailwind, como `flex` o `p-4`): solo incluye las que usa su propio código.
 - **Ejemplos.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
   Process) y `com.etendoerp.etendorx` (selector del token de middleware) abren sus popups de esta forma.
 
@@ -428,7 +436,9 @@ SmartClient, señala lo que la nueva interfaz no ofrece y le entrega una lista d
 
 [:material-download: Descargar el skill de migración (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
 
-El zip contiene una carpeta, `migrate-classic-js-to-new-ui/`, con un archivo `SKILL.md`:
+El zip contiene una carpeta, `migrate-classic-js-to-new-ui/`, con las instrucciones (`SKILL.md`) y la
+[revisión](#step-4-check-the-file) (`newui-check.cjs`), para que un asistente que puede ejecutar comandos revise lo que
+escribe:
 
 - **Claude Code:** copie la carpeta en `.claude/skills/` de su proyecto (o en `~/.claude/skills/` para todos los
   proyectos) y pida, por ejemplo, *"Migrate `modules/com.acme.sales/web/com.acme.sales/js/acme-invoice.js` to the
@@ -455,8 +465,8 @@ Incluya:
 - **Pasos para reproducirlo** — exactamente qué hizo en el diálogo.
 - **Esperado frente a real** — qué hace la interfaz clásica y qué hace la nueva interfaz.
 - **Cualquier texto de error** mostrado en el diálogo o en la consola del navegador (especialmente
-  `"<api> is not implemented yet"`, que nombra la capacidad que falta), y las líneas del `inventory` de las APIs
-  que usa.
+  `"<api> is not implemented yet"`, que nombra la capacidad que falta), y, si ejecutó la [revisión](#step-4-check-the-file), las
+  líneas del `inventory` de las APIs que usa.
 - **El código migrado** de esa función.
 
 ---

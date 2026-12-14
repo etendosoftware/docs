@@ -31,7 +31,7 @@ new UI, where JavaScript that has not been migrated does **not** run.
 
     1. Write the New UI file of your module **following this guide** (by hand, or with the
        [migration skill](#migrating-with-an-ai-assistant) in your AI assistant).
-    2. Check it with the [migration tooling](#step-4-check-the-file).
+    2. Optionally, [check it](#step-4-check-the-file) before you deploy it.
     3. **Validate the result manually** in the running dialog.
     4. If something does not work, **report the problem** — describe exactly what fails and where.
 
@@ -183,29 +183,30 @@ Two more rules:
 - **Messages are plain text, with links as actions.** The message bar keeps formatting tags only and drops inline
   `onclick`: clickable links go in the `actions` of the message.
 
-### Step 4 — Check the file
+### Step 4 — Check the file (optional) { #step-4-check-the-file }
 
-The new UI repository ([`com.etendorx.workspace-ui`](https://github.com/etendosoftware/com.etendorx.workspace-ui){target="_blank"})
-includes the migration tooling. Clone it next to your Etendo installation, run `pnpm install`, and from its
-root:
+This step is not required, but it finds problems before you open the dialog, including one that gives no error in the
+browser: `find` and `findIndex` called the SmartClient way.
+
+[:material-download: Download the check (newui-check.cjs)](../../../assets/developer-guide/new-ui/how-to-guides/newui-check.cjs){ download="newui-check.cjs" }
+
+It is a single file that only needs [Node.js](https://nodejs.org){target="_blank"} 18 or later. It reads the files of
+your Etendo installation and does not change them. Run it from the folder where you saved it:
 
 ```bash
-# SmartClient methods and isc members still used by the newui files of a module, with their replacement
-node scripts/ui-extensions/migrate.cjs lint --erp <etendo root> --module <java package>
-
-# The same rules as ESLint "no-restricted-syntax" entries, for your module's .eslintrc.json
-node scripts/ui-extensions/migrate.cjs lint --erp <etendo root> --print-eslint
+# SmartClient code still used by the newui files of a module, with its replacement
+node newui-check.cjs lint --erp <etendo root> --module <java package>
 
 # APIs your modules' JavaScript uses that the new UI does not offer yet, the most used first
-node scripts/ui-extensions/migrate.cjs inventory --erp <etendo root>
-node scripts/ui-extensions/migrate.cjs inventory --erp <etendo root> --web <deployed context>/web   # JAR modules too
+node newui-check.cjs inventory --erp <etendo root>
 ```
 
 - `lint` does not report `.add(`, because `BigDecimal` also has it: review those calls by hand.
 - An API the `inventory` lists is not offered yet: using it throws `"<api> is not implemented yet"`. It is a gap to
   [report](#reporting-issues), not something to work around.
-- To run the same rules in your editor and CI, add an `overrides` entry for `"**/web/*/newui/*.js"` with the
-  printed `no-restricted-syntax` rules to your module's `.eslintrc.json` (`etendo_core` has the same entry).
+- The list of available APIs belongs to a version of the new UI: download the file again when you update.
+- If your module uses ESLint, `node newui-check.cjs lint --erp <etendo root> --print-eslint` prints the same rules for
+  your `.eslintrc.json`, to apply them in your editor and CI.
 
 ### Step 5 — Deploy and validate
 
@@ -294,11 +295,11 @@ OB.NewUI.components.register('ACME_Scanner', function (props) {
   const { React, html, ui, labels } = props.kit;
   const t = React.useMemo(() => labels(OB.ACME.LABELS), [props.kit]);
   const [code, setCode] = React.useState('');
-  return html`<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-    <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-lg flex flex-col gap-4">
-      <h3 className="text-lg font-bold">${t('title')}</h3>
+  return html`<div className="acme-overlay">
+    <div className="acme-card">
+      <h3 className="acme-title">${t('title')}</h3>
       <${ui.FormInput} id="acme-code" label="Code" value=${code} onChange=${(e) => setCode(e.target.value)} />
-      <div className="flex justify-end gap-3">
+      <div className="acme-actions">
         <${ui.Button} variant="outlined" size="large" onClick=${() => props.onClose()}>${t('cancel')}</${ui.Button}>
         <${ui.Button} variant="filled" size="large" onClick=${() => props.onClose({ code })}>${t('done')}</${ui.Button}>
       </div>
@@ -317,6 +318,14 @@ OB.ACME.Process.scan = async function (params, view) {
 };
 ```
 
+```css
+/* newui/acme-scanner.css, listed in the manifest: "styles": ["acme-scanner.css"] */
+.acme-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); }
+.acme-card { display: flex; flex-direction: column; gap: 1rem; width: 28rem; max-width: 100%; padding: 1rem; border-radius: 0.5rem; background: #fff; }
+.acme-title { font-size: 1.125rem; font-weight: 700; }
+.acme-actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
+```
+
 - **`html`** writes JSX as a template string, without a build: `<${ui.Button} onClick=${go}>OK</${ui.Button}>`. Use
   React attribute names (`className`, `htmlFor`) and put every value inside `${…}`.
 - **`openComponent(name, props)`** shows the component in the process dialog and resolves with the value the
@@ -325,11 +334,10 @@ OB.ACME.Process.scan = async function (params, view) {
   `ui.FormInput`, `ui.BarcodeInputRow`, `ui.ErrorAlert`, `ui.ConfirmDialog`, `ui.icons`…), `callAction`, `OB`,
   `labels(dictionary)` (texts by the user's language), `notify({ type, title, text, link })` (the window
   notification) and `openTab(tabId, recordId)`.
-- **Styles.** The new UI compiles only the style classes its own code uses. Your module ships the CSS of its
-  components: generate it with `scripts/ui-extensions/module-css.mjs` of the new UI repository (it compiles the
-  classes your files use with the same theme), or write plain CSS with class names prefixed by your module, and list
-  the files in `"styles"` of the manifest. The generated CSS applies only inside the components of the modules, so it
-  never changes the rest of the application.
+- **Styles.** Build the popup with the pieces of the kit, which already have the new UI look, and write plain CSS for
+  its layout, as in the example. List the file in `"styles"` of the manifest and start every class name with the prefix
+  of your module, because the style sheet applies to the whole page. Do not count on the utility classes of the new UI
+  (Tailwind, such as `flex` or `p-4`): it only includes the ones its own code uses.
 - **Examples.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
   Process) and `com.etendoerp.etendorx` (middleware token chooser) open their popups this way.
 
@@ -417,7 +425,8 @@ the new UI does not offer, and gives you a manual test checklist.
 
 [:material-download: Download the migration skill (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
 
-The zip contains one folder, `migrate-classic-js-to-new-ui/`, with a `SKILL.md` file:
+The zip contains one folder, `migrate-classic-js-to-new-ui/`, with the instructions (`SKILL.md`) and the
+[check](#step-4-check-the-file) (`newui-check.cjs`), so an assistant that can run commands checks what it writes:
 
 - **Claude Code:** copy the folder to `.claude/skills/` in your project (or `~/.claude/skills/` for every
   project) and ask, for example, *"Migrate `modules/com.acme.sales/web/com.acme.sales/js/acme-invoice.js` to the
@@ -443,7 +452,8 @@ Include:
 - **Steps to reproduce** — exactly what you did in the dialog.
 - **Expected vs actual** — what the classic UI does vs what the new UI does.
 - **Any error text** shown in the dialog or the browser console (especially `"<api> is not implemented yet"`,
-  which names the missing capability), and the `inventory` lines of the APIs you use.
+  which names the missing capability), and, if you ran the [check](#step-4-check-the-file), the `inventory`
+  lines of the APIs you use.
 - **The migrated code** of that function.
 
 ---
