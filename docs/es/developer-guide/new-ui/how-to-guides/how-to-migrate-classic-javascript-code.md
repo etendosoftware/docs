@@ -420,12 +420,6 @@ OB.NewUI.processes['<id del proceso>'] = {
 En un proceso con grilla (Pick and Execute), no devolver nada deja que el diálogo ejecute el proceso, y devolver un
 error lo detiene.
 
-!!! warning "Los campos `EM_ETMETA_*` ya no existen"
-    Las versiones anteriores de la nueva interfaz también podían ejecutar código pegado en campos `EM_ETMETA_*` del
-    proceso y de sus parámetros. Esos campos se eliminaron en **Etendo 27**. Si los usó, mueva cada script a un
-    archivo de módulo **antes** de actualizar: defínalo con el nombre de su hook en la interfaz clásica, envuelto en
-    `OB.NewUI.newUiSignature(...)`, y ponga las funciones compartidas en el mismo archivo.
-
 ---
 
 ## Migrar con un asistente de IA { #migrating-with-an-ai-assistant }

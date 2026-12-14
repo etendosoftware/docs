@@ -409,12 +409,6 @@ OB.NewUI.processes['<process id>'] = {
 In a process with a grid (Pick and Execute), returning nothing lets the dialog run the process, and returning an
 error stops it.
 
-!!! warning "The `EM_ETMETA_*` fields no longer exist"
-    Earlier versions of the new UI could also run code pasted into `EM_ETMETA_*` fields of the process and its
-    parameters. Those fields were removed in **Etendo 27**. If you used them, move each script to a module file
-    **before** updating: define it under the classic UI name of its hook, wrapped in `OB.NewUI.newUiSignature(...)`,
-    and place the shared functions in the same file.
-
 ---
 
 ## Migrating with an AI assistant
