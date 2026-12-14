@@ -23,11 +23,11 @@ All dates displayed in the user interface adapt automatically to the regional co
 
     **Note for administrators:** The date format displayed on screen is controlled by your browser settings. The format used when storing data in the system is configured separately by your system administrator. If you notice a mismatch between what you see and what is stored, contact your administrator — no action is needed from regular users.
 
-**Example Etendo Classic UI**
+**Example Classic UI**
 
 <figure markdown="span">
-    ![Etendo Classic Date Format](../../assets/user-guide/newui/classic-date-1.png)
-    <figcaption>Etendo Classic UI: dates display in the standard format configured in the system.</figcaption>
+    ![Classic UI Date Format](../../assets/user-guide/newui/classic-date-1.png)
+    <figcaption>Classic UI: dates display in the standard format configured in the system.</figcaption>
 </figure>
 
 **Example Etendo New UI with Regional Configuration (en-US):**
@@ -216,7 +216,7 @@ A dedicated widget that displays all the user's favorite windows as compact, cli
 - Displays a dash (**—**) as an empty state when no favorites are configured.
 
 !!! note
-    The Favorites widget does not exist in Etendo Classic. It is a feature exclusive to the Etendo New UI.
+    The Favorites widget does not exist in the classic UI. It is a feature exclusive to the Etendo New UI.
 
 ## Email from Toolbar
 

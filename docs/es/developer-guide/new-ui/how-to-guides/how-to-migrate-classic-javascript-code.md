@@ -9,7 +9,7 @@ tags:
 status: new
 ---
 
-# Cómo migrar el JavaScript de procesos de la interfaz clásica a la nueva UI { #how-to-migrate-process-javascript-from-the-classic-ui-to-the-new-ui }
+# Cómo migrar el JavaScript de procesos de la interfaz clásica a la nueva interfaz { #how-to-migrate-process-javascript-from-the-classic-ui-to-the-new-ui }
 
 ## Descripción general { #overview }
 
@@ -20,20 +20,19 @@ banners dentro del diálogo, lanzar procesos anidados o post-procesar la respues
 este JavaScript está en la carpeta `web/<paquete java>/js/` del módulo y se ejecuta dentro del entorno de ejecución de
 SmartClient.
 
-La **nueva Workspace UI** reproduce ese comportamiento **sin SmartClient**. Ejecuta el JavaScript contra un contexto
-controlado que emula las APIs de la interfaz clásica que los scripts esperan (`view`, `form`, `item`, `grid`, `OB`,
-los diálogos) y lo vincula a los procesos mediante **los mismos nombres de función** que el Diccionario de la
-Aplicación ya guarda para la interfaz clásica.
+La **nueva interfaz** (Workspace UI) reproduce ese comportamiento **sin SmartClient**. Ejecuta el JavaScript contra un
+contexto controlado que emula las APIs que los scripts esperan de la interfaz clásica (`view`, `form`, `item`, `grid`,
+`OB`, los diálogos) y lo vincula a los procesos mediante **los mismos nombres de función** que el Diccionario de la
+Aplicación ya guarda.
 
 Esta guía explica **cómo migrar el JavaScript de sus propios Procesos definidos** para que mantengan su comportamiento
-en la nueva UI. Hasta que se migre, el JavaScript de un proceso escrito para la interfaz clásica **no** se ejecuta en
-la nueva UI.
+en la nueva interfaz, donde el JavaScript sin migrar **no** se ejecuta.
 
 !!! info "Alcance y responsabilidades"
-    Esta guía está dirigida a desarrolladores que migran el JavaScript de la interfaz clásica de sus propios módulos.
-    El trabajo es autogestionado:
+    Esta guía está dirigida a desarrolladores que migran el JavaScript de sus propios módulos. El trabajo es
+    autogestionado:
 
-    1. Escribir el archivo de la nueva UI de su módulo **siguiendo esta guía** (a mano, o con el
+    1. Escribir el archivo de la nueva interfaz de su módulo **siguiendo esta guía** (a mano, o con el
        [skill de migración](#migrating-with-an-ai-assistant) en su asistente de IA).
     2. Revisarlo con las [herramientas de migración](#step-4-check-the-file).
     3. **Validar el resultado manualmente** en el diálogo en ejecución.
@@ -43,8 +42,8 @@ la nueva UI.
 
 ## Antecedentes: los cinco puntos de enganche de la interfaz clásica { #background-the-five-hook-points-of-the-classic-ui }
 
-En la interfaz clásica, un Proceso definido puede asociar comportamiento en hasta cinco puntos. Cada uno es una
-función cuyo **nombre** se guarda en el Diccionario de la Aplicación:
+Un Proceso definido puede asociar comportamiento en hasta cinco puntos. Cada uno es una función cuyo **nombre** se
+guarda en el Diccionario de la Aplicación:
 
 | # | Hook | Se dispara cuando | Campo (Diccionario de la Aplicación) |
 | - | ---- | ----------------- | ----------------------------------------------- |
@@ -58,30 +57,30 @@ Un parámetro de grilla también puede nombrar una **función de selección** (e
 ventana), y un **validador** y una **función de cambio** para cada columna. Un proceso **manual** (patrón de UI
 *Manual*) nombra un **Handler** de JavaScript al que el botón llama en lugar de abrir un diálogo.
 
-Más allá de estos puntos de entrada, un archivo de la interfaz clásica es un único *módulo* de JavaScript: los puntos
-de entrada llaman a funciones auxiliares, constantes y estado declarados en el mismo archivo.
+Más allá de estos puntos de entrada, cada archivo es un único *módulo* de JavaScript: los puntos de entrada llaman a
+funciones auxiliares, constantes y estado declarados en el mismo archivo.
 
-El **objetivo de la migración es la paridad de comportamiento**: un proceso migrado debe comportarse igual que su
-equivalente de la interfaz clásica.
+El **objetivo de la migración es la paridad de comportamiento**: un proceso migrado debe comportarse igual que en la
+interfaz clásica.
 
 ---
 
 ## Dónde va el código migrado { #where-the-migrated-code-goes }
 
 El código migrado va en **archivos de su módulo**: `web/<paquete java>/newui/*.js`, junto a la carpeta `js/` de la
-interfaz clásica. La nueva UI los vincula por los nombres de función que el Diccionario de la Aplicación ya guarda,
-llama a sus funciones con los argumentos y el `this` de la interfaz clásica, y los recibe con el módulo, como
-cualquier otro recurso web. Cubren los cinco hooks, las funciones de selección, validador y cambio de columna de las
-grillas, y los handlers de los procesos manuales.
+interfaz clásica. La nueva interfaz los vincula por los nombres de función que el Diccionario de la Aplicación ya
+guarda, llama a sus funciones con los mismos argumentos y el mismo `this`, y los recibe con el módulo, como cualquier
+otro recurso web. Cubren los cinco hooks, las funciones de selección, validador y cambio de columna de las grillas, y
+los handlers de los procesos manuales.
 
 No tiene que cambiar nada en el Diccionario de la Aplicación.
 
-Un proceso cuya función de la interfaz clásica no define ningún archivo de módulo sigue funcionando como hoy: por
-ejemplo, un `onProcess` sin función en la nueva UI sigue ejecutando la clase Java del proceso.
+Un proceso cuyas funciones no están definidas en ningún archivo de módulo sigue funcionando como hoy: por ejemplo, un
+`onProcess` sin función en la nueva interfaz sigue ejecutando la clase Java del proceso.
 
 !!! info "Disponibilidad"
     Los archivos de módulo y las convenciones de llamada de la interfaz clásica están disponibles desde **Etendo 27**,
-    la primera versión de la nueva UI. Actualice el core, la nueva UI y sus módulos juntos.
+    la primera versión de la nueva interfaz. Actualice el core, la nueva interfaz y sus módulos juntos.
 
 ---
 
@@ -97,7 +96,7 @@ modules/com.acme.sales/web/com.acme.sales/
   js/acme-invoice.js            ← interfaz clásica (sin cambios)
   newui/
     manifest.json
-    acme-invoice.js             ← nueva UI
+    acme-invoice.js             ← nueva interfaz
 ```
 
 ```json
@@ -107,21 +106,20 @@ modules/com.acme.sales/web/com.acme.sales/
 - Solo se aceptan nombres de archivo `.js` simples (sin carpetas ni `..`).
 - Un módulo cuyos procesos muestran un popup propio también lista sus hojas de estilo:
   `"styles": ["acme-scanner.css"]` (consulte [Popups propios: componentes de módulo](#popups-of-your-own-module-components)).
-- La interfaz clásica nunca carga `newui/`, y la nueva UI nunca carga `js/`.
+- La interfaz clásica nunca carga `newui/`, y la nueva interfaz nunca carga `js/`.
 - Los archivos de un módulo se ejecutan después de los de los módulos de los que depende, así que un módulo puede
   redefinir una función de un módulo del que depende, como en la interfaz clásica.
 
-### Paso 2 — Adaptar las funciones, manteniendo sus nombres en la interfaz clásica { #step-2-copy-the-functions-with-their-classic-names }
+### Paso 2 — Adaptar las funciones, manteniendo sus nombres { #step-2-copy-the-functions-with-their-classic-names }
 
-Escriba en el archivo de la nueva UI las funciones que nombra el Diccionario de la Aplicación, y las funciones
-auxiliares y constantes que usan. **Mantenga sus nombres, sus argumentos y su uso de `this`**: la nueva UI las llama
-como lo hace la interfaz clásica (consulte [Convenciones de llamada](#calling-conventions)). El objetivo es el mismo
-comportamiento, no el mismo texto: conserve el código de la interfaz clásica donde la nueva UI lo admite y reescriba
-el resto para que tenga el mismo efecto en el diálogo.
+Escriba en el archivo de la nueva interfaz las funciones que nombra el Diccionario de la Aplicación, y las funciones
+auxiliares y constantes que usan. **Mantenga sus nombres, sus argumentos y su uso de `this`**: la nueva interfaz las
+llama como lo hace la interfaz clásica (consulte [Convenciones de llamada](#calling-conventions)). El objetivo es el
+mismo comportamiento, no el mismo texto: conserve el código original donde la nueva interfaz lo admite y reescriba el
+resto para que tenga el mismo efecto en el diálogo.
 
-El archivo de la interfaz clásica queda como está, porque la interfaz clásica lo sigue cargando: cada personalización
-termina con **dos archivos**, `js/` para la interfaz clásica y `newui/` para la nueva UI, y un cambio posterior de
-comportamiento se hace en los dos.
+El archivo de `js/` no se modifica, porque la interfaz clásica lo sigue usando. Así, cada personalización queda en
+**dos archivos**, uno en `js/` y otro en `newui/`, y todo cambio posterior de comportamiento se hace en ambos.
 
 ```javascript
 // newui/acme-invoice.js
@@ -155,22 +153,22 @@ espacio de nombres.
 
 ### Paso 3 — Quitar el código de SmartClient { #step-3-remove-the-smartclient-code }
 
-La nueva UI no ejecuta SmartClient. Tres tipos de código de la interfaz clásica necesitan un cambio:
+La nueva interfaz no ejecuta SmartClient. Tres tipos de código necesitan un cambio:
 
 1. **Clases, popups y formularios de SmartClient** (`isc.ClassFactory.defineClass`, `isc.OBPopup`, `isc.DynamicForm`,
    `isc.OBGrid`, …) no se pueden ejecutar. Un archivo que los define en su nivel superior **no carga**, y todos los
-   procesos del archivo quedan sin sus funciones (la nueva UI le indica al administrador qué archivo falló).
-   Manténgalos solo en el archivo de la interfaz clásica y use los equivalentes de la nueva UI:
+   procesos del archivo quedan sin sus funciones (la nueva interfaz le indica al administrador qué archivo falló).
+   Manténgalos solo en el archivo de `js/` y use los equivalentes de la nueva interfaz:
    `openDynamicForm({ title, fields })` para un formulario de campos simples en un popup, `grid.setRowActions(...)`
    para botones en una fila de la grilla y un [componente de módulo](#popups-of-your-own-module-components) para un
    popup con diseño o comportamiento propios.
-2. **Los miembros de `isc`** que ofrece la nueva UI son `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
+2. **Los miembros de `isc`** que ofrece la nueva interfaz son `isc.confirm`, `isc.ask`, `isc.warn`, `isc.say`,
    `isc.OBMessageBar`, `isc.isA`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`, `isc.showPrompt`,
    `isc.clearPrompt`, `isc.OBRestDataSource.getDummyCriterion()` e `isc.OBTextItem.create(...)`. Cualquier otro
    miembro es `undefined`.
-3. **Métodos de SmartClient en arreglos y textos.** SmartClient agrega métodos a todos los arreglos y textos, y el
-   código de la interfaz clásica los usa sin notarlo. En la nueva UI lanzan un error — o, peor, `find` y `findIndex`
-   existen de forma nativa con otro significado y devuelven `undefined` sin error. Reemplácelos por los nativos:
+3. **Métodos de SmartClient en arreglos y textos.** SmartClient agrega métodos a todos los arreglos y textos, y es
+   fácil usarlos sin notarlo. En la nueva interfaz lanzan un error — o, peor, `find` y `findIndex` existen de forma
+   nativa con otro significado y devuelven `undefined` sin error. Reemplácelos por los nativos:
 
 | SmartClient | JavaScript nativo |
 | ----------- | ----------------- |
@@ -187,19 +185,17 @@ La nueva UI no ejecuta SmartClient. Tres tipos de código de la interfaz clásic
 
 Dos reglas más:
 
-- **Sin estado entre aperturas.** La nueva UI vuelve a ejecutar el archivo cada vez que se abre un diálogo de
-  proceso, sobre un `OB` nuevo. Una caché o un contador guardado en `OB.<Módulo>` empieza vacío cada vez, y un
-  diálogo nunca afecta a otro. El código del nivel superior del archivo solo debería definir funciones y
-  constantes.
+- **Sin estado entre aperturas.** La nueva interfaz vuelve a ejecutar el archivo cada vez que se abre un diálogo de
+  proceso, sobre un `OB` nuevo. Una caché o un contador guardado en `OB.<Módulo>` empieza vacío cada vez, y un diálogo
+  nunca afecta a otro. El código del nivel superior del archivo solo debería definir funciones y constantes.
 - **Los mensajes son texto plano, con enlaces como acciones.** La barra de mensajes conserva solo las etiquetas de
   formato y descarta los `onclick` en línea: los enlaces van en las `actions` del mensaje.
 
 ### Paso 4 — Revisar el archivo { #step-4-check-the-file }
 
-El repositorio de la nueva UI
-([`com.etendorx.workspace-ui`](https://github.com/etendosoftware/com.etendorx.workspace-ui){target="_blank"})
-incluye las herramientas de migración. Clónelo junto a su instalación de Etendo, ejecute `pnpm install` y, desde
-su raíz:
+El repositorio de la nueva interfaz
+([`com.etendorx.workspace-ui`](https://github.com/etendosoftware/com.etendorx.workspace-ui){target="_blank"}) incluye
+las herramientas de migración. Clónelo junto a su instalación de Etendo, ejecute `pnpm install` y, desde su raíz:
 
 ```bash
 # Métodos de SmartClient y miembros de isc que todavía usan los archivos newui de un módulo, con su reemplazo
@@ -208,7 +204,7 @@ node scripts/ui-extensions/migrate.cjs lint --erp <raíz de etendo> --module <pa
 # Las mismas reglas como entradas "no-restricted-syntax" de ESLint, para el .eslintrc.json de su módulo
 node scripts/ui-extensions/migrate.cjs lint --erp <raíz de etendo> --print-eslint
 
-# API de scripts de la interfaz clásica que usa el JavaScript de sus módulos y que la nueva UI aún no ofrece, de más a menos usada
+# APIs que usa el JavaScript de sus módulos y que la nueva interfaz aún no ofrece, de más a menos usadas
 node scripts/ui-extensions/migrate.cjs inventory --erp <raíz de etendo>
 node scripts/ui-extensions/migrate.cjs inventory --erp <raíz de etendo> --web <contexto desplegado>/web   # también módulos JAR
 ```
@@ -222,9 +218,9 @@ node scripts/ui-extensions/migrate.cjs inventory --erp <raíz de etendo> --web <
 
 ### Paso 5 — Desplegar y validar { #step-5-deploy-and-validate }
 
-Ejecute `./gradlew smartbuild` y **recargue la página de la nueva UI**: los archivos se toman en la siguiente recarga,
-sin recompilar la nueva UI ni reiniciar Tomcat. Luego abra cada proceso en la nueva UI y compárelo con la interfaz
-clásica: el diálogo abre con los mismos valores, cada cambio reacciona igual, las grillas cargan y validan igual, y la
+Ejecute `./gradlew smartbuild` y **recargue la página de la nueva interfaz**: los archivos se toman en la siguiente
+recarga, sin recompilar la interfaz ni reiniciar Tomcat. Luego abra cada proceso y compárelo con la interfaz clásica:
+el diálogo abre con los mismos valores, cada cambio reacciona igual, las grillas cargan y validan igual, y la
 ejecución da el mismo resultado.
 
 En las herramientas de desarrollo del navegador los archivos aparecen como `newui/<paquete java>/<archivo>`, así
@@ -234,18 +230,18 @@ informa en el diálogo con el módulo y el archivo.
 ### Paso 6 — Notificar problemas { #step-6-report-problems }
 
 Si algo se comporta distinto que en la interfaz clásica, o ve `"<api> is not implemented yet"`,
-[notifíquelo](#reporting-issues). No modifique la nueva UI en su entorno.
+[notifíquelo](#reporting-issues). No modifique la nueva interfaz en su entorno.
 
-**Regla de mantenimiento.** A partir de entonces, todo cambio al JavaScript de un proceso para la interfaz clásica se
-publica con el mismo cambio en su archivo de la nueva UI, en el mismo módulo.
+**Regla de mantenimiento.** A partir de entonces, todo cambio en el archivo de `js/` de un proceso se publica con el
+mismo cambio en su archivo de `newui/`, en el mismo módulo.
 
 ---
 
 ## Convenciones de llamada { #calling-conventions }
 
-La nueva UI llama a cada función **como lo hace la interfaz clásica**, según cómo se vincula la función:
+La nueva interfaz llama a cada función **como lo hace la interfaz clásica**, según cómo se vincula la función:
 
-| Hook | Cómo llama la nueva UI a una función vinculada por su nombre en la interfaz clásica |
+| Hook | Cómo llama la nueva interfaz a una función vinculada por su nombre |
 | ---- | ----------------------------------------------------------------------- |
 | `onLoad` | `fn(view)`, con `this = view`. La metadata del proceso es `view.processDefinition` |
 | `onProcess` | `fn(view, actionHandlerCall, clientSideValidationFail, additionalInfo)`, con `this = view` |
@@ -257,15 +253,15 @@ La nueva UI llama a cada función **como lo hace la interfaz clásica**, según 
 | Función de cambio de columna de la grilla | `fn(item, view, form, grid)`, después de editar |
 | Handler de proceso manual | `handler(params, standardWindow)`, con `this = params` |
 
-**`onProcess`.** Como en la interfaz clásica, la función decide llamando a una de sus dos funciones, en el momento o
-más tarde (después de un `confirm`, o en un callback del servidor):
+**`onProcess`.** La función decide llamando a una de sus dos funciones, en el momento o más tarde (después de un
+`confirm`, o en un callback del servidor):
 
 - `actionHandlerCall()` ejecuta el proceso como lo haría la ejecución estándar (con el valor del botón pulsado), y
   el diálogo muestra su resultado;
 - `clientSideValidationFail()` detiene: no se ejecuta nada, no se agrega ningún mensaje (muestre el suyo, si
   corresponde) y el diálogo queda abierto.
 
-Una función que no llama a ninguna de las dos deja la ejecución pendiente, como en la interfaz clásica.
+Una función que no llama a ninguna de las dos deja la ejecución pendiente.
 
 **Procesos manuales.** El handler se ejecuta sin diálogo de parámetros. `params` tiene `processId`, `windowId`,
 `windowTitle`, `uiPattern`, `actionHandler`, `button.closeProcessPopup()` (recarga la solapa) y
@@ -282,10 +278,10 @@ un proceso, además de la que nombra el Diccionario de la Aplicación, como en l
 ascendente de `fn.sort` (100 si no se indica), la función del diccionario participa como `'default'` con sort 50, y
 una que devuelve `false` detiene el resto. Regístrelas desde el archivo de módulo.
 
-**Funciones escritas con los argumentos de la nueva UI.** Una función marcada como `OB.NewUI.newUiSignature(fn)`
-recibe los [argumentos de la nueva UI](#the-new-ui-arguments) aunque se vincule por su nombre en la interfaz clásica.
-No la necesita para código que viene de un archivo de la interfaz clásica. Un hook **sin nombre en la interfaz
-clásica** se puede definir por identificador, también con los argumentos de la nueva UI:
+**Funciones escritas con los argumentos de la nueva interfaz.** Una función marcada como `OB.NewUI.newUiSignature(fn)`
+recibe los [argumentos de la nueva interfaz](#the-new-ui-arguments) aunque se vincule por su nombre. No necesita esa
+marca para código adaptado de un archivo de `js/`. Un hook para el que el Diccionario de la Aplicación **no guarda
+ningún nombre de función** se puede definir por identificador, también con esos argumentos:
 `OB.NewUI.processes['<id del proceso>'].onLoad = (process, view) => { … }` u
 `OB.NewUI.parameters['<id del parámetro>'].onGridLoad = (grid, view) => { … }`.
 
@@ -294,9 +290,8 @@ clásica** se puede definir por identificador, también con los argumentos de la
 ## Popups propios: componentes de módulo { #popups-of-your-own-module-components }
 
 Cuando un proceso de la interfaz clásica abre un popup propio (una subclase de `isc.OBPopup` con un escáner, un
-selector, una grilla a medida), la versión para la nueva UI es un **componente de módulo**: un componente de función
-de React escrito en la carpeta `newui/` de su módulo, como el popup de la interfaz clásica está escrito en su carpeta
-`js/`. La nueva UI no necesita ningún cambio.
+selector, una grilla a medida), la versión para la nueva interfaz es un **componente de módulo**: un componente de
+función de React escrito en la carpeta `newui/` de su módulo. La nueva interfaz en sí no necesita ningún cambio.
 
 ```javascript
 OB.ACME = OB.ACME || {};
@@ -305,7 +300,7 @@ OB.ACME.LABELS = {
   es: { title: 'Escanear productos', done: 'Listo', cancel: 'Cancelar' }
 };
 
-// El componente. props.kit es la API de la nueva UI para componentes.
+// El componente. props.kit es la API de la nueva interfaz para componentes.
 OB.NewUI.components.register('ACME_Scanner', function (props) {
   const { React, html, ui, labels } = props.kit;
   const t = React.useMemo(() => labels(OB.ACME.LABELS), [props.kit]);
@@ -322,7 +317,7 @@ OB.NewUI.components.register('ACME_Scanner', function (props) {
   </div>`;
 });
 
-// El handler del proceso manual en la interfaz clásica lo abre y espera el resultado.
+// El handler del proceso manual lo abre y espera el resultado.
 OB.ACME.Process = OB.ACME.Process || {};
 OB.ACME.Process.scan = async function (params, view) {
   const record = params.button.contextView.viewGrid.getSelectedRecords()[0];
@@ -337,21 +332,21 @@ OB.ACME.Process.scan = async function (params, view) {
   Use los nombres de atributo de React (`className`, `htmlFor`) y ponga cada valor dentro de `${…}`.
 - **`openComponent(nombre, props)`** muestra el componente en el diálogo del proceso y se resuelve con el valor que el
   componente pasa a `props.onClose(valor)`.
-- **El kit** (`props.kit`) ofrece React y sus hooks, `html`, las piezas de la nueva UI (`ui.Button`, `ui.FormInput`,
-  `ui.BarcodeInputRow`, `ui.ErrorAlert`, `ui.ConfirmDialog`, `ui.icons`…), `callAction`, `OB`, `labels(diccionario)`
-  (textos según el idioma del usuario), `notify({ type, title, text, link })` (la notificación de la ventana) y
-  `openTab(tabId, recordId)`.
-- **Estilos.** La nueva UI compila solo las clases de estilo que usa su propio código. Su módulo entrega el CSS de sus
-  componentes: genérelo con `scripts/ui-extensions/module-css.mjs` del repositorio de la nueva UI (compila las clases
-  que usan sus archivos con el tema de la nueva UI), o escriba CSS simple con nombres de clase prefijados por su
-  módulo, y liste los archivos en `"styles"` del manifiesto. El CSS generado se aplica solo dentro de los componentes
-  de los módulos, por lo que nunca cambia el resto de la nueva UI.
+- **El kit** (`props.kit`) ofrece React y sus hooks, `html`, las piezas de la nueva interfaz (`ui.Button`,
+  `ui.FormInput`, `ui.BarcodeInputRow`, `ui.ErrorAlert`, `ui.ConfirmDialog`, `ui.icons`…), `callAction`, `OB`,
+  `labels(diccionario)` (textos según el idioma del usuario), `notify({ type, title, text, link })` (la notificación
+  de la ventana) y `openTab(tabId, recordId)`.
+- **Estilos.** La nueva interfaz compila solo las clases de estilo que usa su propio código. Su módulo entrega el CSS
+  de sus componentes: genérelo con `scripts/ui-extensions/module-css.mjs` del repositorio de la nueva interfaz
+  (compila las clases que usan sus archivos con el mismo tema), o escriba CSS simple con nombres de clase prefijados
+  por su módulo, y liste los archivos en `"styles"` del manifiesto. El CSS generado se aplica solo dentro de los
+  componentes de los módulos, por lo que nunca cambia el resto de la aplicación.
 - **Ejemplos.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
   Process) y `com.etendoerp.etendorx` (selector del token de middleware) abren sus popups de esta forma.
 
 ---
 
-## Qué puede hacer la nueva UI { #what-the-new-ui-can-do }
+## Qué puede hacer la nueva interfaz { #what-the-new-ui-can-do }
 
 | Capacidad | Qué ofrece a los scripts migrados |
 | --------- | --------------------------------- |
@@ -366,14 +361,14 @@ OB.ACME.Process.scan = async function (params, view) {
 | **Utilidades de `isc`** | `isc.isA.*`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`. |
 | **Aritmética decimal** | El `BigDecimal` de la interfaz clásica (`add`, `subtract`, `multiply`, `divide`, `compareTo`, `setScale`, …). Nunca reescriba cálculos de importes con `Number` / `parseFloat`. |
 | **Formularios en popup** | `openDynamicForm({ title, fields })` abre un formulario con campos de texto, casillas y listas y devuelve los valores, o `null` si se cancela. |
-| **Popups propios** | `OB.NewUI.components.register(nombre, Componente)` y `openComponent(nombre, props)`: un componente de React escrito en su módulo, con las piezas de la nueva UI ([componentes de módulo](#popups-of-your-own-module-components)). |
-| **Resultados propios de la nueva UI** | Un `onLoad` puede devolver un mapa de valores a asignar; un `onProcess` puede devolver `{ type: 'openUrl', url, … }` para abrir una página (`refreshOnClose: true` refresca la solapa de origen cuando se cierra esa ventana) o `{ type: 'directExecute' }`. |
+| **Popups propios** | `OB.NewUI.components.register(nombre, Componente)` y `openComponent(nombre, props)`: un componente de React escrito en su módulo, con las piezas de la nueva interfaz ([componentes de módulo](#popups-of-your-own-module-components)). |
+| **Resultados propios de la nueva interfaz** | Un `onLoad` puede devolver un mapa de valores a asignar; un `onProcess` puede devolver `{ type: 'openUrl', url, … }` para abrir una página (`refreshOnClose: true` refresca la solapa de origen cuando se cierra esa ventana) o `{ type: 'directExecute' }`. |
 
-Lo que la nueva UI no implementa lanza `"<api> is not implemented yet"` en lugar de fallar en silencio.
+Lo que la nueva interfaz no implementa lanza `"<api> is not implemented yet"` en lugar de fallar en silencio.
 
 ## Diferencias con la interfaz clásica { #differences-with-the-classic-ui }
 
-| Aspecto | Interfaz clásica | Nueva UI |
+| Aspecto | Interfaz clásica | Nueva interfaz |
 | ------- | ------- | -------- |
 | Carga | los archivos del módulo se cargan una vez, sobre un único `OB` global | los archivos `newui/` se ejecutan en cada apertura de un diálogo, sobre el `OB` de ese diálogo |
 | SmartClient | clases, popups, formularios, componentes de celda | no disponible (consulte el [Paso 3](#step-3-remove-the-smartclient-code)); los popups propios son [componentes de módulo](#popups-of-your-own-module-components) |
@@ -385,11 +380,11 @@ Lo que la nueva UI no implementa lanza `"<api> is not implemented yet"` en lugar
 
 ---
 
-## Los argumentos de la nueva UI { #the-new-ui-arguments }
+## Los argumentos de la nueva interfaz { #the-new-ui-arguments }
 
-El código adaptado de un archivo de la interfaz clásica no necesita esta sección: conserva los argumentos de la
-interfaz clásica. Se aplica a las funciones marcadas con `OB.NewUI.newUiSignature(fn)` y a las definidas por
-identificador (consulte [Convenciones de llamada](#calling-conventions)).
+El código adaptado de un archivo de `js/` no necesita esta sección, porque conserva sus argumentos. Se aplica a las
+funciones marcadas con `OB.NewUI.newUiSignature(fn)` y a las definidas por identificador (consulte
+[Convenciones de llamada](#calling-conventions)).
 
 | Hook | Firma | Qué devuelve |
 | ---- | ----- | ------------ |
@@ -418,19 +413,18 @@ En un proceso con grilla (Pick and Execute), no devolver nada deja que el diálo
 error lo detiene.
 
 !!! warning "Los campos `EM_ETMETA_*` ya no existen"
-    Las versiones anteriores de la nueva UI también podían ejecutar código pegado en campos `EM_ETMETA_*` del proceso
-    y de sus parámetros. Esos campos se eliminaron en **Etendo 27**. Si los usó, mueva cada script a un archivo de
-    módulo **antes** de actualizar: defínalo con el nombre de su hook en la interfaz clásica, envuelto en
+    Las versiones anteriores de la nueva interfaz también podían ejecutar código pegado en campos `EM_ETMETA_*` del
+    proceso y de sus parámetros. Esos campos se eliminaron en **Etendo 27**. Si los usó, mueva cada script a un
+    archivo de módulo **antes** de actualizar: defínalo con el nombre de su hook en la interfaz clásica, envuelto en
     `OB.NewUI.newUiSignature(...)`, y ponga las funciones compartidas en el mismo archivo.
 
 ---
 
 ## Migrar con un asistente de IA { #migrating-with-an-ai-assistant }
 
-El **skill de migración** empaqueta esta guía como instrucciones para un asistente de IA: dado un archivo de
-JavaScript de la interfaz clásica de un Proceso definido, escribe el archivo de módulo de la nueva UI (el archivo
-`newui/` y el `manifest.json`), reemplaza el código de SmartClient, señala lo que la nueva UI no ofrece y le entrega
-una lista de pruebas manuales.
+El **skill de migración** empaqueta esta guía como instrucciones para un asistente de IA: dado el archivo de `js/` de
+un Proceso definido, escribe el archivo de módulo (el archivo `newui/` y el `manifest.json`), reemplaza el código de
+SmartClient, señala lo que la nueva interfaz no ofrece y le entrega una lista de pruebas manuales.
 
 [:material-download: Descargar el skill de migración (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
 
@@ -459,7 +453,7 @@ Incluya:
 - **La función** involucrada (`onLoad`, `onProcess`, el `onChange` de un parámetro, una función de grilla, un
   handler manual) y el archivo de módulo que la define.
 - **Pasos para reproducirlo** — exactamente qué hizo en el diálogo.
-- **Esperado frente a real** — qué hace la interfaz clásica y qué hace la nueva UI.
+- **Esperado frente a real** — qué hace la interfaz clásica y qué hace la nueva interfaz.
 - **Cualquier texto de error** mostrado en el diálogo o en la consola del navegador (especialmente
   `"<api> is not implemented yet"`, que nombra la capacidad que falta), y las líneas del `inventory` de las APIs
   que usa.
