@@ -432,7 +432,7 @@ JavaScript de Classic de un Proceso definido, escribe el archivo de módulo de l
 `manifest.json`), reemplaza el código de SmartClient, señala lo que la nueva UI no ofrece y le entrega una lista de
 pruebas manuales.
 
-[:material-download: Descargar el skill de migración (.zip)](../../../assets/user-guide/newui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
+[:material-download: Descargar el skill de migración (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
 
 El zip contiene una carpeta, `migrate-classic-js-to-new-ui/`, con un archivo `SKILL.md`:
 

@@ -419,7 +419,7 @@ The **migration skill** packs this guide as instructions for an AI assistant: gi
 Defined Process, it writes the New UI module file (`newui/` file and `manifest.json`), replaces the SmartClient
 code, flags anything the new UI does not offer, and gives you a manual test checklist.
 
-[:material-download: Download the migration skill (.zip)](../../../assets/user-guide/newui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
+[:material-download: Download the migration skill (.zip)](../../../assets/developer-guide/new-ui/how-to-guides/migrate-classic-js-to-new-ui-skill.zip)
 
 The zip contains one folder, `migrate-classic-js-to-new-ui/`, with a `SKILL.md` file:
 
