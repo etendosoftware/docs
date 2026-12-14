@@ -22,7 +22,7 @@ El sistema de colores permite asignar una pastilla de color visual a los registr
 
 ## Step 1 — Open the Master Record
 
-1. Inicia sesión en **Etendo Classic** con un rol que tenga acceso a la ventana maestra.
+1. Inicia sesión en la **interfaz clásica** con un rol que tenga acceso a la ventana maestra.
 2. Navega a la ventana maestra configurada con una columna de color.
 3. Abre un registro existente o crea uno nuevo.
 
