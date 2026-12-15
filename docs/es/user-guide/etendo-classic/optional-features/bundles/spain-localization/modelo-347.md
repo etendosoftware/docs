@@ -320,7 +320,7 @@ El resultado se guarda en las solapas:
 
 ![Declaraciones del modelo 347 - Detalle](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-detalle.png)
 
-Al terminar, Etendo muestra cuántos declarados se han añadido, cuántos se han mantenido por modificaciones manuales y cuántos tienen errores.
+Al terminar, Etendo muestra cuántos declarados se han añadido, cuántos se han mantenido por modificaciones manuales y cuántos de los incluidos en el fichero tienen errores.
 
 ![Declaraciones del modelo 347 - Resultado de Calcular](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-calcular-mensaje.png)
 
@@ -373,9 +373,13 @@ Antes de generarlo, Etendo comprueba que:
 - la declaración esté calculada y tenga **Persona de contacto**, **Teléfono de contacto** y, si es sustitutiva, el **Número de la declaración sustituida**;
 - la organización tenga NIF;
 - haya al menos un declarado incluido;
-- ningún declarado incluido tenga **Estado de validación** `Con errores`. Los datos de las líneas se vuelven a validar, porque los importes pueden haberse modificado después de calcular. Si hay errores, no se genera el fichero y el mensaje enlaza a las líneas afectadas. Los avisos de las líneas manuales (ver [Volver a calcular](#volver-a-calcular)) no impiden generarlo.
+- ningún declarado incluido tenga **Estado de validación** `Con errores`. Los datos de las líneas se vuelven a validar, porque los importes pueden haberse modificado después de calcular. Si hay errores, no se genera el fichero y el mensaje enlaza a las líneas afectadas. Los avisos de las líneas manuales (ver [Volver a calcular](#volver-a-calcular)) no impiden generarlo;
+- los totales de la declaración no superen los 13 dígitos en la parte entera que admite el fichero.
 
 ![Declaraciones del modelo 347 - Error al generar el fichero](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-generar-error.png)
+
+!!! note
+    Una línea calculada (sin **Manual** marcado) que tiene errores sigue con errores hasta que se corrige el origen (el tercero, su dirección o el producto) y se vuelve a **Calcular**. Generar el fichero de nuevo no basta, porque esos errores no siempre se pueden comprobar a partir de los datos de la línea.
 
 El fichero se puede volver a generar en cualquier momento, también con la declaración presentada (por ejemplo, si se borró el adjunto). En ese caso, el fichero es igual al presentado, aunque la organización haya cambiado después su NIF o su nombre.
 
@@ -485,7 +489,7 @@ Estos ficheros csv permiten saber, por ejemplo:
 Tanto la ventana `Declaraciones del modelo 347` como el `Generador de declaraciones de impuestos` comprueban los datos de los terceros que se van a declarar antes de generar el fichero:
 
 - **NIF, NIE y CIF**: que el formato sea válido y que la letra o el dígito de control sea correcto. Se aceptan letras en minúscula y NIF guardados sin los ceros iniciales.
-- **Caracteres no válidos**: que el NIF no contenga espacios, guiones, puntos u otros caracteres que no sean letras ni dígitos.
+- **Caracteres no válidos**: los espacios, guiones y puntos se eliminan automáticamente (por ejemplo, `B-12.345.678` se declara como `B12345678`), sin necesidad de corregir el tercero. Cualquier otro carácter que no sea una letra o un dígito (por ejemplo, `/` o `_`) es un error.
 - **NIF vacío** en terceros españoles y en terceros de otros países de la Unión Europea.
 - **Tercero sin dirección activa**. Si varios terceros comparten NIF, basta con que uno de ellos tenga dirección.
 
@@ -494,6 +498,8 @@ Los terceros extranjeros (con la dirección en un país distinto de España) no 
 En la ventana también se comprueban los datos de cada línea, porque pueden haberse modificado a mano:
 
 - que el nombre no esté vacío;
+- que los importes no tengan más de 2 decimales ni más de 13 dígitos en la parte entera, porque el fichero no admite más y los importes no se redondean;
+- que el **Importe percibido en metálico** no sea negativo;
 - que los importes trimestrales sumen el importe anual, en las operaciones y en las transmisiones de inmuebles (salvo en las líneas de criterio de caja, que solo tienen importe anual);
 - que el código de provincia esté entre `01` y `52` en España, o sea `99` fuera de España;
 - que el inmueble tenga una **Situación** informada y que tenga **Referencia catastral** cuando la situación es `Referencia catastral válida, excepto País Vasco o Navarra` o `Referencia catastral válida en el País Vasco o Navarra`.
@@ -508,7 +514,7 @@ Cómo se muestran los errores:
 Para corregir los errores:
 
 - **NIF, nombre o dirección del tercero**: corríjalos en la ventana `Tercero`. Después, en la ventana `Declaraciones del modelo 347` haga clic en **Calcular**; en el `Generador de declaraciones de impuestos`, en **Generar fichero**.
-- **Importes trimestrales que no suman el anual** (solo en la ventana): corrija los importes en la solapa **Declarados**, o desmarque **Manual** y haga clic en **Calcular** para recuperar los importes calculados.
+- **Importes de la línea** (trimestres que no suman el anual, decimales, importe en metálico negativo; solo en la ventana): corrija los importes en la solapa **Declarados**, o desmarque **Manual** y haga clic en **Calcular** para recuperar los importes calculados.
 - **Datos del inmueble**: corríjalos en el producto y haga clic en **Calcular**.
 
 ## Casos de usuario
