@@ -1,4 +1,4 @@
-// Check of the New UI files of Etendo modules. Built from the New UI 0.15.1: download it again when you update.
+// Check of the New UI files of Etendo modules. Built from the New UI 0.15.2: download it again when you update.
 // Copyright © 2021–2026 FUTIT SERVICES, S.L. Etendo License:
 // https://github.com/etendosoftware/etendo_core/blob/main/legal/Etendo_license.txt
 "use strict";
@@ -576,14 +576,15 @@ function findDefinition(code, name) {
   return code.includes(namespace) ? memberDefinition(code, member) : void 0;
 }
 var IDENTIFIER2 = /[A-Za-z_$][\w$]*/g;
-var LOCAL_FUNCTION = /\bfunction\s+([\w$]+)|(?<![\w$])([\w$]+)\s*[:=]\s*(?=(?:async\s*)?(?:function\b|\([^()]*\)\s*=>))/g;
+var DECLARED_FUNCTION = /\bfunction\s+([\w$]+)/g;
+var ASSIGNED_NAME = /(?<![\w$])([\w$]+)\s*[:=]\s*/g;
+var FUNCTION_VALUE = /^(?:async\s*)?(?:function\b|\([^()]*\)\s*=>)/;
 function fileFunctions(code) {
-  const functions = /* @__PURE__ */ new Map();
-  for (const match of code.matchAll(LOCAL_FUNCTION)) {
-    const start = (match.index ?? 0) + match[0].length;
-    functions.set(match[1] ?? match[2], code.slice(start, expressionEnd(code, start)));
-  }
-  return functions;
+  const endOf = (match) => (match.index ?? 0) + match[0].length;
+  const declared = [...code.matchAll(DECLARED_FUNCTION)];
+  const assigned = [...code.matchAll(ASSIGNED_NAME)].filter((match) => FUNCTION_VALUE.test(code.slice(endOf(match))));
+  const definitions = [...declared, ...assigned].sort((a, b) => endOf(a) - endOf(b));
+  return new Map(definitions.map((match) => [match[1], code.slice(endOf(match), expressionEnd(code, endOf(match)))]));
 }
 function withHelpers(body, functions) {
   const reached = /* @__PURE__ */ new Set();
@@ -617,7 +618,7 @@ var HANDLER_VIEW_APIS = /* @__PURE__ */ new Set([
 function ownProperties(files) {
   return new Set(files.flatMap((code) => [...code.matchAll(OWN_PROPERTY)].map((match) => match[1])));
 }
-var unique = (values) => [...new Set(values)].sort();
+var unique = (values) => [...new Set(values)].sort((a, b) => a < b ? -1 : 1);
 var ISC_PREFIX = "isc.";
 var SMARTCLIENT_RULE_PREFIX = "smartclient-";
 function effortOf(methods, classes, missingApis) {
