@@ -263,8 +263,11 @@ Two more rules:
 - **No state between openings.** The new UI runs the file again every time a process dialog opens, on a fresh
   `OB`. A cache or counter kept in `OB.<Module>` starts empty each time, and one dialog never affects another.
   Code at the top level of the file should only define functions and constants.
-- **Messages are plain text, with links as actions.** The message bar keeps formatting tags only and drops inline
-  `onclick`: clickable links go in the `actions` of the message.
+- **Messages only understand record links and external links.** In a message, from a script or from the server, the new
+  UI keeps the formatting tags, the external links (`https://…`, `mailto:…`) and the links that open a record:
+  `<a href="#" onclick="OB.Utilities.openDirectTab('<tab id>', '<record id>')">`. Any other `onclick` is removed and its
+  text stays. To run code of your own, use the `actions` of the message. To open a record when the process ends, without
+  a click, return the `openDirectTab` response action from the Java handler.
 
 ### Step 4 — Check the file (optional) { #step-4-check-the-file }
 
@@ -432,7 +435,7 @@ OB.ACME.Process.scan = async function (params, view) {
 | **Embedded grids** | Selection (`getSelectedRecords`, `getSelectedRecord`, `selectedIds`, `selectRecord`, …), rows (`getRecord`, `grid.data` with `getLength()`, `get(i)`, `getRange(start, end)` — a range past the loaded rows asks for the next page), edit values (`setEditValue`, `getEditValues`, `getEditedCell`), `refreshGrid()`, `setCriteria(...)`, `disable()` / `enable()`, `show()` / `hide()`, per-row buttons (`setRowActions`), and `fireOnPause`. A property you set on a grid is kept across its handles. |
 | **Server calls** | `OB.RemoteCallManager.call(handler, data, params, callback)` with the classic UI callback, `OB.Datasource.create(...).fetchData(...)`, and the helpers `callAction`, `callDatasource`, `callServlet`. |
 | **Dialogs and prompt** | `isc.confirm` / `ask` / `warn` / `say` with the classic UI callback (or as promises); `isc.showPrompt(text)` / `isc.clearPrompt()` while waiting for the server. |
-| **In-dialog message bar** | `view.messageBar.setMessage(type, title, text, actions?)` with `isc.OBMessageBar.TYPE_*` / `OB.MessageBar.TYPE_*`. |
+| **In-dialog message bar** | `view.messageBar.setMessage(type, title, text, actions?)` with `isc.OBMessageBar.TYPE_*` / `OB.MessageBar.TYPE_*`. The text can have formatting tags, external links and `OB.Utilities.openDirectTab` links. |
 | **Nested processes** | `view.openProcess(params)` opens another process dialog on top; the parent's `onRefresh` runs when it closes. |
 | **The `OB` namespace** | `OB.I18N.getLabel`, `OB.PropertyStore`, `OB.Format`, `OB.Utilities.Number.JSToOBMasked`, `OB.Utilities.Action.set/execute/executeJSON`, `OB.Utilities.encodeXMLEscape`, `OB.Utilities.getLocationUrlWithoutFragment`, `OB.Application.contextUrl`, `OB.Constants`, `OB.User`, `OB.OnChangeRegistry`. |
 | **`isc` utilities** | `isc.isA.*`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`. |
@@ -450,7 +453,7 @@ Anything the new UI does not implement throws `"<api> is not implemented yet"` i
 | Loading | the module files load once, on one global `OB` | the `newui/` files run once per dialog opening, on that dialog's `OB` |
 | SmartClient | classes, popups, forms, cell components | not available (see [Step 3](#step-3-remove-the-smartclient-code)); popups of your own are [module components](#popups-of-your-own-module-components) |
 | Arrays and strings | SmartClient methods on every array and string | native methods only |
-| Messages | HTML with inline `onclick` | formatting tags only; links as message actions |
+| Messages | any HTML, with any inline `onclick` | formatting tags, external links and `OB.Utilities.openDirectTab` links; any other `onclick` is removed |
 | Text parameter change | fires when the field loses the focus | fires while typing, after a short pause |
 | A server action fails in `OB.RemoteCallManager.call` | warning "Error occured: …", then the callback runs with no data | the same warning; the callback runs when the user closes it |
 | Window customizations | field changes, toolbar buttons and displays of windows | not covered by this guide: it applies to the JavaScript of Defined Processes only |
