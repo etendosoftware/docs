@@ -261,8 +261,8 @@ La ventana tiene las siguientes solapas:
 | --- | --- |
 | **Declaración** | Datos de la declaración, estado, totales y botones de proceso. |
 | **Declarados** | Una línea por cada tercero declarado. Un mismo tercero puede tener varias líneas (ver **Tipo de registro** más abajo). El fichero se genera a partir de estas líneas. |
-| **Inmuebles** | Locales arrendados del declarado, cuando la organización es la arrendadora. También van al fichero. |
 | **Detalle** | Facturas y cobros en efectivo que forman los importes del declarado. Solo de consulta: no se puede modificar. |
+| **Inmuebles** | Locales arrendados del declarado, cuando la organización es la arrendadora. También van al fichero. Solo se declaran como inmuebles los productos que tienen marcada la casilla **Local arrendado** en la ventana **Producto**. |
 
 #### Crear la declaración
 
@@ -289,8 +289,11 @@ El botón **Calcular** (disponible mientras la declaración está en **Borrador*
 
 - Tiene en cuenta los impuestos configurados en la declaración y los tipos de documento de `AEAT 347 Tipo de documento`.
 - Incluye solo los terceros cuyas operaciones superan 3.005,06 € y los cobros en efectivo que superan 6.000,00 €.
-- Suma en un único declarado todos los terceros con el mismo NIF.
+- Suma en un único declarado todos los terceros con el mismo NIF, también los inactivos: sus operaciones se declaran igual. El nombre y la dirección del declarado se toman del tercero creado más recientemente entre los que tienen dirección fiscal, prefiriendo los activos. Si un tercero tiene varias direcciones fiscales, se usa la más reciente.
 - Separa los arrendamientos, las transmisiones de inmuebles, la inversión del sujeto pasivo y las operaciones con IVA de caja (RECC).
+
+!!! note
+    Los terceros inactivos que tienen operaciones en el año se incluyen en la declaración como cualquier otro tercero.
 
 El resultado se guarda en las solapas:
 
@@ -313,12 +316,12 @@ El resultado se guarda en las solapas:
     - **Transmisiones de inmuebles**, anual y por trimestre.
     - Las marcas **Arrendamiento de local de negocio**, **Inversión del sujeto pasivo** y **Criterio de caja**, y el **Importe devengado por criterio de caja**.
 
-- **Inmuebles**: los locales arrendados del declarado (productos marcados como `Local arrendado`), con su importe, situación, referencia catastral y dirección. Estos datos se copian del producto en el momento del cálculo.
 - **Detalle**: las facturas y los cobros en efectivo que forman los importes de cada declarado. Contiene la misma información que los ficheros `Facturas.csv` y `Metalico.csv` del `Generador de declaraciones de impuestos`, con un **Tipo de origen** (`Factura` o `Cobro en metálico`) y, en las facturas, el **Tipo de línea** (`Normal`, `Arrendamiento`, `Transmisión de inmuebles` o `Inversión del sujeto pasivo`).
-
-![Declaraciones del modelo 347 - Inmuebles](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-inmuebles.png)
+- **Inmuebles**: los locales arrendados del declarado (productos marcados como `Local arrendado`), con su importe, situación, referencia catastral y dirección. Estos datos se copian del producto en el momento del cálculo.
 
 ![Declaraciones del modelo 347 - Detalle](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-detalle.png)
+
+![Declaraciones del modelo 347 - Inmuebles](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-inmuebles.png)
 
 Al terminar, Etendo muestra cuántos declarados se han añadido, cuántos se han mantenido por modificaciones manuales y cuántos de los incluidos en el fichero tienen errores.
 
@@ -349,6 +352,14 @@ Mientras la declaración está en **Borrador**, se pueden modificar:
 - en la solapa **Inmuebles**, el **Importe**.
 
 Al modificarlos, Etendo marca automáticamente la casilla **Manual** de la línea, que se conserva al volver a calcular. Para descartar los cambios manuales, desmarque **Manual** en el declarado y en sus inmuebles y haga clic en **Calcular**: la línea se calcula de nuevo con los datos de origen.
+
+Al guardar un declarado con importes modificados, Etendo comprueba que:
+
+- los importes no tengan más de 2 decimales ni más de 13 dígitos en la parte entera;
+- el **Importe percibido en metálico** no sea negativo;
+- los importes trimestrales sumen el importe anual, en las operaciones y en las transmisiones de inmuebles (salvo en las líneas de criterio de caja).
+
+Si algo no cuadra, no se guarda y se muestra el motivo, por ejemplo: «No se pueden guardar los importes del declarado: los importes trimestrales de las operaciones no suman el importe anual».
 
 - **Excluir un declarado**: desmarcar **Incluido en el fichero**. La línea no se incluye en el fichero y los totales de la declaración se calculan sin ella.
 - **Datos del tercero, su dirección o el producto** (NIF, nombre, provincia, país, datos del inmueble): son de solo lectura en la ventana. Se corrigen en el tercero o en el producto y después se vuelve a **Calcular**.
