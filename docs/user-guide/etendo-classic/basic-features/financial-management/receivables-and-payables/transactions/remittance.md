@@ -78,7 +78,7 @@ The **Document Type** field, above the grid, filters the pending payments by typ
 - **Invoices**: shows only the payments of invoices, including invoices created from an order.
 - **Orders**: shows only the payments of orders that are not invoiced.
 
-The document type works together with the column filters. Changing it keeps the records already selected, even if they are not shown with the new document type.
+The document type works together with the column filters. When the document type changes, the records that the new type hides are unselected. The records that remain visible stay selected, and the lines already added to the remittance are not removed.
 
 ![Select Invoices and Orders](../../../../../../assets/user-guide/etendo-classic/basic-features/financial-management/receivables-and-payables/transactions/remittance/remittance-select-invoices-and-orders.png)
 

@@ -78,7 +78,7 @@ El campo **Tipo de Documento**, ubicado sobre la tabla, filtra los pagos pendien
 - **Facturas**: muestra solo los pagos de facturas, incluidas las facturas creadas a partir de un pedido.
 - **Pedidos**: muestra solo los pagos de pedidos que no están facturados.
 
-El tipo de documento funciona junto con los filtros de columna. Al cambiarlo, se mantienen los registros ya seleccionados, aunque no se muestren con el nuevo tipo de documento.
+El tipo de documento funciona junto con los filtros de columna. Al cambiarlo, se desmarcan los registros que el nuevo tipo oculta. Los registros que siguen visibles se mantienen seleccionados y las líneas que ya están en la remesa no se eliminan.
 
 ![Seleccionar Facturas y Pedidos](../../../../../../../assets/user-guide/etendo-classic/basic-features/financial-management/receivables-and-payables/transactions/remittance/remittance-select-invoices-and-orders.png)
 
