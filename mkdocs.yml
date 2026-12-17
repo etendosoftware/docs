@@ -690,6 +690,7 @@ plugins:
               - New UI:
                 - How to Guides:
                   - How to Migrate Process JavaScript to the New UI: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
+                  - How to Open Records from Messages in the New UI: developer-guide/new-ui/how-to-guides/how-to-open-records-from-messages.md
             - What's New:
               - ✨ Etendo News: whats-new/etendo-news.md
               - Etendo Release Cycle: whats-new/etendo-release-cycle.md
@@ -964,6 +965,8 @@ plugins:
             How to Manage Prepaid Invoices in Payables: Cómo Gestionar Facturas Anticipadas en Pagos
             How to Manage Prepaid Invoices in Receivables: Cómo Gestionar Facturas Anticipadas en Cobros
             How to Modularize the Location Selector: Cómo Modularizar el Selector de Ubicación
+            How to Migrate Process JavaScript to the New UI: Cómo Migrar el JavaScript de Procesos a la Nueva Interfaz
+            How to Open Records from Messages in the New UI: Cómo Abrir Registros desde los Mensajes en la Nueva Interfaz
             How to Partition Tables with Etendo Database Extended Module: Cómo Particionar Tablas con el Módulo Etendo Database Extended
             How to Print Reports with Subreports: Cómo Imprimir Informes con Subinformes
             How to Publish Modules to a GitHub Repository: Cómo Publicar Módulos en un Repositorio de GitHub
@@ -1738,6 +1741,7 @@ nav:
     - New UI:
       - How to Guides:
         - How to Migrate Process JavaScript to the New UI: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
+        - How to Open Records from Messages in the New UI: developer-guide/new-ui/how-to-guides/how-to-open-records-from-messages.md
   - What's New:
     - ✨ Etendo News: whats-new/etendo-news.md
     - Etendo Release Cycle: whats-new/etendo-release-cycle.md

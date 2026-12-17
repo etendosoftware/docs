@@ -266,8 +266,8 @@ Two more rules:
 - **Messages only understand record links and external links.** In a message, from a script or from the server, the new
   UI keeps the formatting tags, the external links (`https://…`, `mailto:…`) and the links that open a record:
   `<a href="#" onclick="OB.Utilities.openDirectTab('<tab id>', '<record id>')">`. Any other `onclick` is removed and its
-  text stays. To run code of your own, use a button: see
-  [Links and buttons in messages](#links-and-buttons-in-messages).
+  text stays. See
+  [How to Open Records from Messages in the New UI](how-to-open-records-from-messages.md).
 
 ### Step 4 — Check the file (optional) { #step-4-check-the-file }
 
@@ -423,63 +423,6 @@ OB.ACME.Process.scan = async function (params, view) {
   (Tailwind, such as `flex` or `p-4`): it only includes the ones its own code uses.
 - **Examples.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
   Process) and `com.etendoerp.etendorx` (middleware token chooser) open their popups this way.
-
----
-
-## Links and buttons in messages { #links-and-buttons-in-messages }
-
-There are three ways to take the user from a message to a record, or to run code from it. The first two are written in
-the Java handler of the process and work in both UIs without a change.
-
-| You need | Use | When it runs |
-| -------- | --- | ------------ |
-| To let the user open a record | A link in the message | When the user clicks it |
-| To open a record or a window when the process ends | The `openDirectTab` response action | By itself |
-| To run code of your own | A button of the message, only in the new UI | When the user clicks it |
-
-**A link in the message.** Write one link for each record. The same HTML also works in the text of a message of the
-Application Dictionary.
-
-```java
-String link = String.format(
-    "<a href='#' onclick='OB.Utilities.openDirectTab(\"%s\", \"%s\"); return false;'>%s</a>",
-    INVOICE_TAB_ID, invoice.getId(), invoice.getDocumentNo());
-
-return getResponseBuilder()
-    .showMsgInProcessView(MessageType.SUCCESS, "Invoice created: " + link)
-    .build();
-```
-
-**The `openDirectTab` response action.** The first argument is the ID of the tab, and the second one, the ID of the record.
-
-```java
-return getResponseBuilder()
-    .showMsgInProcessView(MessageType.SUCCESS, "Order created")
-    .openDirectTab(ORDER_TAB_ID, order.getId(), true)
-    .build();
-```
-
-**A button of the message.** It replaces the classic links whose `onclick` calls a function of the module. The buttons
-go in the last argument of `setMessage`, each one with its text and its function:
-
-```javascript
-// newui/acme-invoice.js
-const LIMIT = 1000;
-
-OB.ACME.Invoice.validate = function (view, actionHandlerCall, clientSideValidationFail) {
-  if (view.theForm.getItem('amount').getValue() > LIMIT) {
-    view.messageBar.setMessage(isc.OBMessageBar.TYPE_ERROR, null, OB.I18N.getLabel('ACME_OverLimit'), [
-      { label: OB.I18N.getLabel('ACME_UseLimit'), onClick: () => OB.ACME.Invoice.useLimit(view) }
-    ]);
-    clientSideValidationFail();
-    return;
-  }
-  actionHandlerCall();
-};
-```
-
-If the record of a link does not exist, or the role of the user has no access to its window, the new UI does not open
-anything and shows a warning with the reason.
 
 ---
 

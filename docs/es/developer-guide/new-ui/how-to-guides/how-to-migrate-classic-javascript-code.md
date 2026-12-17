@@ -274,8 +274,8 @@ Dos reglas más:
 - **Los mensajes solo interpretan enlaces a registros y enlaces externos.** En un mensaje, de un script o del servidor,
   la nueva interfaz conserva las etiquetas de formato, los enlaces externos (`https://…`, `mailto:…`) y los enlaces que
   abren un registro: `<a href="#" onclick="OB.Utilities.openDirectTab('<id de solapa>', '<id de registro>')">`. Cualquier
-  otro `onclick` se elimina y su texto queda. Para ejecutar código propio, use un botón: vea
-  [Enlaces y botones en los mensajes](#links-and-buttons-in-messages).
+  otro `onclick` se elimina y su texto queda. Vea
+  [Cómo abrir registros desde los mensajes en la nueva interfaz](how-to-open-records-from-messages.md).
 
 ### Paso 4 — Revisar el archivo (opcional) { #step-4-check-the-file }
 
@@ -434,63 +434,6 @@ OB.ACME.Process.scan = async function (params, view) {
   utilitarias de la nueva interfaz (Tailwind, como `flex` o `p-4`): solo incluye las que usa su propio código.
 - **Ejemplos.** `org.openbravo.warehouse.pickinglist` (Pick & Validate), `org.openbravo.warehouse.packing` (Packing
   Process) y `com.etendoerp.etendorx` (selector del token de middleware) abren sus popups de esta forma.
-
----
-
-## Enlaces y botones en los mensajes { #links-and-buttons-in-messages }
-
-Hay tres formas de llevar al usuario de un mensaje a un registro, o de ejecutar código desde el mensaje. Las dos primeras
-se escriben en el handler Java del proceso y funcionan en las dos interfaces sin cambios.
-
-| Necesita | Use | Cuándo se ejecuta |
-| -------- | --- | ----------------- |
-| Que el usuario pueda abrir un registro | Un enlace en el mensaje | Cuando el usuario hace clic |
-| Abrir un registro o una ventana al terminar el proceso | La acción de respuesta `openDirectTab` | Sin intervención del usuario |
-| Ejecutar código propio | Un botón del mensaje, solo en la nueva interfaz | Cuando el usuario hace clic |
-
-**Un enlace en el mensaje.** Escriba un enlace por cada registro. El mismo HTML también funciona en el texto de un mensaje
-del Diccionario de la Aplicación.
-
-```java
-String link = String.format(
-    "<a href='#' onclick='OB.Utilities.openDirectTab(\"%s\", \"%s\"); return false;'>%s</a>",
-    INVOICE_TAB_ID, invoice.getId(), invoice.getDocumentNo());
-
-return getResponseBuilder()
-    .showMsgInProcessView(MessageType.SUCCESS, "Invoice created: " + link)
-    .build();
-```
-
-**La acción de respuesta `openDirectTab`.** El primer argumento es el ID de la solapa y el segundo, el ID del registro.
-
-```java
-return getResponseBuilder()
-    .showMsgInProcessView(MessageType.SUCCESS, "Order created")
-    .openDirectTab(ORDER_TAB_ID, order.getId(), true)
-    .build();
-```
-
-**Un botón del mensaje.** Reemplaza a los enlaces clásicos cuyo `onclick` llama a una función del módulo. Los botones van
-en el último argumento de `setMessage`, cada uno con su texto y su función:
-
-```javascript
-// newui/acme-invoice.js
-const LIMIT = 1000;
-
-OB.ACME.Invoice.validate = function (view, actionHandlerCall, clientSideValidationFail) {
-  if (view.theForm.getItem('amount').getValue() > LIMIT) {
-    view.messageBar.setMessage(isc.OBMessageBar.TYPE_ERROR, null, OB.I18N.getLabel('ACME_OverLimit'), [
-      { label: OB.I18N.getLabel('ACME_UseLimit'), onClick: () => OB.ACME.Invoice.useLimit(view) }
-    ]);
-    clientSideValidationFail();
-    return;
-  }
-  actionHandlerCall();
-};
-```
-
-Si el registro de un enlace no existe, o el rol del usuario no tiene acceso a su ventana, la nueva interfaz no abre nada y
-muestra un aviso con el motivo.
 
 ---
 
