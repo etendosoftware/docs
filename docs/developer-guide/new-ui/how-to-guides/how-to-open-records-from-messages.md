@@ -68,6 +68,9 @@ String text = String.format(OBMessageUtils.messageBD("ACME_InvoiceCreated", fals
     invoice.getId(), invoice.getDocumentNo());
 ```
 
+The call can also be in a `javascript:` address (`href="javascript:OB.Utilities.openDirectTab(…)"`) or in the `onclick` of
+another tag, such as a `span` or a `li`: the content of the tag becomes the link.
+
 `openDirectTab` accepts more arguments: `openDirectTab(tabId, recordId, command, position, criteria, direct)`.
 
 | To open | Write |
