@@ -8019,36 +8019,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    How to Migrate Classic Process JavaScript
-    
-  </span>
-  
-    
-  
-  
-    <span class="md-status md-status--new"></span>
-  
-
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../../../user-guide/new-ui/how-to-guides/how-to-configure-color-system/" class="md-nav__link">
         
   
@@ -15764,6 +15734,141 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6">
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    New UI
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            New UI
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_1">
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_1" id="__nav_4_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    How to Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            How to Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../new-ui/how-to-guides/how-to-migrate-classic-javascript-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    How to Migrate Process JavaScript to the New UI
+    
+  </span>
+  
+    
+  
+  
+    <span class="md-status md-status--new"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -17300,7 +17405,7 @@
 <p>The following procedure uses <code>M_Product_Category</code> as an example.</p>
 <h3 id="1-add-the-color-column-in-the-data-dictionary">1. Add the Color Column in the Data Dictionary</h3>
 <ol>
-<li>Access the Etendo ERP Classic environment with the <strong>System Administrator</strong> role.</li>
+<li>Access the classic UI with the <strong>System Administrator</strong> role.</li>
 <li>Navigate to the <strong>Tables and Columns</strong> window.</li>
 <li>Search for the master table — in this case, <code>M_Product_Category</code> (Product Category). This is the table <strong>being referenced</strong> by the foreign key (e.g., the table that other tables point to via <code>M_Product_Category_ID</code>). The color column must be added here, not in the referencing table.</li>
 <li>In the <strong>Columns</strong> tab, create a new column using the module prefix (e.g., <code>EM_CRM_Color</code> or <code>EM_SMF_Color</code>).</li>
@@ -17319,14 +17424,14 @@
 </span></code></pre></div>
 </li>
 <li>
-<p>Navigate to the <strong>Window, Tab and Field</strong> window in Etendo Classic.</p>
+<p>Navigate to the <strong>Window, Tab and Field</strong> window in the classic UI.</p>
 </li>
 <li>Search for the <strong>Product Category</strong> window.</li>
-<li>In the <strong>Field</strong> tab, check if the new column already appears. If it does not, use the <strong>Create Fields from Application Dictionary</strong> process (available in the tab toolbar) to synchronize the window fields with the updated column definition. This step makes the field visible in the Classic ERP interface.</li>
+<li>In the <strong>Field</strong> tab, check if the new column already appears. If it does not, use the <strong>Create Fields from Application Dictionary</strong> process (available in the tab toolbar) to synchronize the window fields with the updated column definition. This step makes the field visible in the classic UI.</li>
 </ol>
 <h3 id="3-verify-the-configuration">3. Verify the Configuration</h3>
 <ol>
-<li>Open the <strong>Product Category</strong> window in Etendo Classic.</li>
+<li>Open the <strong>Product Category</strong> window in the classic UI.</li>
 <li>Select an existing record (e.g., the category <em>Standard</em>).</li>
 <li>Enter a hex color value in the new field (e.g., <code>#8E44AD</code>) and save.</li>
 <li>Open the Workspace UI and navigate to the <strong>Products</strong> window (<code>M_Product</code>).</li>

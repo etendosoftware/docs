@@ -8429,36 +8429,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    How to Migrate Classic Process JavaScript
-    
-  </span>
-  
-    
-  
-  
-    <span class="md-status md-status--new"></span>
-  
-
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../../../user-guide/new-ui/how-to-guides/how-to-configure-color-system/" class="md-nav__link">
         
   
@@ -16102,6 +16072,141 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6">
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    Nueva Interfaz
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            Nueva Interfaz
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_1">
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_1" id="__nav_4_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Guías Prácticas
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            Guías Prácticas
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../new-ui/how-to-guides/how-to-migrate-classic-javascript-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    How to Migrate Process JavaScript to the New UI
+    
+  </span>
+  
+    
+  
+  
+    <span class="md-status md-status--new"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -17670,7 +17775,7 @@
 <p>El siguiente procedimiento usa <code>M_Product_Category</code> como ejemplo.</p>
 <h3 id="1-add-the-color-column-in-the-data-dictionary">1. Añadir la columna Color en el diccionario de datos</h3>
 <ol>
-<li>Accede al entorno Etendo ERP Classic con el rol <strong>Administrador del sistema</strong>.</li>
+<li>Accede a la interfaz clásica con el rol <strong>Administrador del sistema</strong>.</li>
 <li>Navega a la ventana <strong>Tablas y columnas</strong>.</li>
 <li>Busca la tabla maestra — en este caso, <code>M_Product_Category</code> (Categoría de producto). Esta es la tabla que está <strong>siendo referenciada</strong> por la clave foránea (p. ej., la tabla a la que otras tablas apuntan mediante <code>M_Product_Category_ID</code>). La columna de color debe añadirse aquí, no en la tabla que referencia.</li>
 <li>En la pestaña <strong>Columnas</strong>, crea una nueva columna usando el prefijo del módulo (p. ej., <code>EM_CRM_Color</code> o <code>EM_SMF_Color</code>).</li>
@@ -17689,14 +17794,14 @@
 </span></code></pre></div>
 </li>
 <li>
-<p>Navega a la ventana <strong>Ventana, pestaña y campo</strong> en Etendo Classic.</p>
+<p>Navega a la ventana <strong>Ventana, pestaña y campo</strong> en la interfaz clásica.</p>
 </li>
 <li>Busca la ventana <strong>Categoría de producto</strong>.</li>
-<li>En la pestaña <strong>Campo</strong>, comprueba si la nueva columna ya aparece. Si no aparece, usa el proceso <strong>Crear campos desde el Diccionario de Aplicación</strong> (disponible en la barra de herramientas de la pestaña) para sincronizar los campos de la ventana con la definición de columna actualizada. Este paso hace que el campo sea visible en la interfaz del ERP Classic.</li>
+<li>En la pestaña <strong>Campo</strong>, comprueba si la nueva columna ya aparece. Si no aparece, usa el proceso <strong>Crear campos desde el Diccionario de Aplicación</strong> (disponible en la barra de herramientas de la pestaña) para sincronizar los campos de la ventana con la definición de columna actualizada. Este paso hace que el campo sea visible en la interfaz clásica.</li>
 </ol>
 <h3 id="3-verify-the-configuration">3. Verificar la configuración</h3>
 <ol>
-<li>Abre la ventana <strong>Categoría de producto</strong> en Etendo Classic.</li>
+<li>Abre la ventana <strong>Categoría de producto</strong> en la interfaz clásica.</li>
 <li>Selecciona un registro existente (p. ej., la categoría <em>Standard</em>).</li>
 <li>Introduce un valor de color hex en el nuevo campo (p. ej., <code>#8E44AD</code>) y guarda.</li>
 <li>Abre la UI de Workspace y navega a la ventana <strong>Productos</strong> (<code>M_Product</code>).</li>

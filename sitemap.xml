@@ -1688,6 +1688,13 @@
         <xhtml:link rel="alternate" hreflang="es" href="https://docs.etendo.software/es/developer-guide/etendo-rx/tutorials/creating-a-new-microservice/"/>
     </url>
     <url>
+        <loc>https://docs.etendo.software/developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://docs.etendo.software/developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://docs.etendo.software/es/developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
+    </url>
+    <url>
         <loc>https://docs.etendo.software/getting-started/overview/</loc>
         <lastmod>2026-12-17</lastmod>
         <changefreq>daily</changefreq>
@@ -3177,13 +3184,6 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://docs.etendo.software/user-guide/new-ui/how-to-guides/how-to-configure-color-system/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://docs.etendo.software/es/user-guide/new-ui/how-to-guides/how-to-configure-color-system/"/>
-    </url>
-    <url>
-        <loc>https://docs.etendo.software/user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/</loc>
-        <lastmod>2026-12-17</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="en" href="https://docs.etendo.software/user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
-        <xhtml:link rel="alternate" hreflang="es" href="https://docs.etendo.software/es/user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
     </url>
     <url>
         <loc>https://docs.etendo.software/whats-new/etendo-news/</loc>
@@ -5069,6 +5069,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://docs.etendo.software/developer-guide/etendo-rx/tutorials/creating-a-new-microservice/"/>
     </url>
     <url>
+        <loc>https://docs.etendo.software/es/developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/</loc>
+        <lastmod>2026-12-17</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://docs.etendo.software/es/developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://docs.etendo.software/developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
+    </url>
+    <url>
         <loc>https://docs.etendo.software/es/getting-started/overview/</loc>
         <lastmod>2026-12-17</lastmod>
         <changefreq>daily</changefreq>
@@ -6654,13 +6661,6 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://docs.etendo.software/es/user-guide/new-ui/how-to-guides/how-to-configure-color-system/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://docs.etendo.software/user-guide/new-ui/how-to-guides/how-to-configure-color-system/"/>
-    </url>
-    <url>
-        <loc>https://docs.etendo.software/es/user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/</loc>
-        <lastmod>2026-12-17</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="es" href="https://docs.etendo.software/es/user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
-        <xhtml:link rel="alternate" hreflang="en" href="https://docs.etendo.software/user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code/"/>
     </url>
     <url>
         <loc>https://docs.etendo.software/es/whats-new/etendo-news/</loc>
