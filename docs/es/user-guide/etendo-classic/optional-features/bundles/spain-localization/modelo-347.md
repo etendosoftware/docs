@@ -15,7 +15,12 @@ tags:
 
 Este módulo permite generar la declaración :material-menu:  `Modelo AEAT 347 - Declaración Anual de Operaciones con Terceros` como un fichero de texto (`*.txt`) válido conforme a los requerimientos de la Hacienda Pública española. Es parte del bundle de [Localización Española](overview.md) de Etendo.
 
-El fichero se genera desde :material-menu: `Gestión Financiera` > `Contabilidad` > `Herramientas de análisis` > `Generador de declaraciones de impuestos`.
+El fichero se puede generar de dos formas, ambas en :material-menu: `Gestión Financiera` > `Contabilidad` > `Herramientas de análisis`:
+
+- **[Declaraciones del modelo 347](#ventana-declaraciones-del-modelo-347)** (recomendada): calcula la declaración y la guarda en la aplicación para revisarla, corregirla y excluir declarados antes de generar el fichero. Además, el fichero queda adjunto a la declaración y se puede marcar la declaración como presentada.
+- **[Generador de declaraciones de impuestos](#generador-de-declaraciones-de-impuestos)**: genera directamente el fichero, sin guardar la declaración en la aplicación.
+
+Con los mismos datos y sin cambios manuales, las dos opciones generan exactamente el mismo fichero. En ambas, los datos de los terceros declarados (NIF, dirección) se validan antes de generar el fichero (ver [Validación de los datos de los declarados](#validacion-de-los-datos-de-los-declarados)).
 
 El fichero generado se carga directamente en la sede electrónica de la Agencia Tributaria para cumplir con la obligación de declaración anual.
 
@@ -158,7 +163,7 @@ Una vez aplicado el conjunto de datos, la configuración del Modelo 347 se crea 
             -   Servicios prestados - Clave B
             -   Transmisiones de inmuebles - Clave B
 
-En la ruta :material-menu: `Gestión Financiera` > `Contabilidad` > `Configuración` > `AEAT347 Tipo de documento`, el usuario puede especificar los tipos de documentos que el 347 debe tener en cuenta. El funcionamiento de esta pantalla de parametrización es que si no se especifica ningún tipo de documento, Etendo tendrá en cuenta todos los tipos de documentos de tipo factura que se pueden contabilizar.
+En la ruta :material-menu: `Gestión Financiera` > `Contabilidad` > `Configuración` > `AEAT 347 Tipo de documento`, el usuario puede especificar los tipos de documentos que el 347 debe tener en cuenta. El funcionamiento de esta pantalla de parametrización es que si no se especifica ningún tipo de documento, Etendo tendrá en cuenta todos los tipos de documentos de tipo factura que se pueden contabilizar.
 
 Si el usuario introduce algún tipo de documento, solo esos serán los que se tengan en cuenta.
 
@@ -231,11 +236,183 @@ El 347 refleja este tipo de operaciones de forma separada tal y como se explica 
 !!! warning
     El módulo no contempla el caso de **Declaración Complementaria**, es decir, aquellos casos en los que solo deben incluirse operaciones que debieron declararse en otra declaración del mismo ejercicio presentada con anterioridad y que no se incluyeron. Estas operaciones deben añadirse manualmente a través de la página de la AEAT. Consulte la sección [Presentación de declaraciones sustitutivas](#presentacion-de-declaraciones-sustitutivas).
 
-El modelo 347 se genera desde la ruta de aplicación: `Gestión Financiera` > `Contabilidad` > `Herramientas de análisis` > `Generador de declaraciones de impuestos`.
+El modelo 347 se puede generar desde la ventana `Declaraciones del modelo 347` o desde el `Generador de declaraciones de impuestos`. Las dos opciones usan el mismo cálculo y, sin cambios manuales, generan el mismo fichero.
+
+### Ventana Declaraciones del modelo 347
+
+:material-menu: `Gestión Financiera` > `Contabilidad` > `Herramientas de análisis` > `Declaraciones del modelo 347`
+
+En esta ventana se crea una declaración por organización y ejercicio, y se guarda en la aplicación todo lo que la compone: los terceros declarados, los inmuebles arrendados y las facturas y cobros en efectivo que forman cada importe. Así se puede revisar y corregir antes de generar el fichero, y queda constancia de qué se generó y de si se presentó.
+
+Cada tercero (cliente o proveedor) que aparece en la declaración se llama *declarado*.
+
+El proceso habitual es:
+
+1. Crear la declaración en la solapa **Declaración**.
+2. Hacer clic en **Calcular**.
+3. Revisar los declarados y corregir lo necesario.
+4. Hacer clic en **Generar fichero**.
+5. Presentar el fichero en la sede electrónica de la AEAT.
+6. Hacer clic en **Marcar como presentada**.
+
+La ventana tiene las siguientes solapas:
+
+| Solapa | Contenido |
+| --- | --- |
+| **Declaración** | Datos de la declaración, estado, totales y botones de proceso. |
+| **Declarados** | Una línea por cada tercero declarado. Un mismo tercero puede tener varias líneas (ver **Tipo de registro** más abajo). El fichero se genera a partir de estas líneas. |
+| **Detalle** | Facturas y cobros en efectivo que forman los importes del declarado. Solo de consulta: no se puede modificar. |
+| **Inmuebles** | Locales arrendados del declarado, cuando la organización es la arrendadora. También van al fichero. Solo se declaran como inmuebles los productos que tienen marcada la casilla **Local arrendado** en la ventana **Producto**. |
+
+#### Crear la declaración
+
+En la solapa **Declaración**, el usuario introduce:
+
+- **Organización** para la que se genera el modelo 347. Al seleccionarla, Etendo propone automáticamente la **Declaración de impuestos** (el modelo 347 de la organización), el **Esquema contable** y el **Ejercicio** (el último año del calendario de la organización), igual que el `Generador de declaraciones de impuestos`.
+- **Persona de contacto** y **Teléfono de contacto**, obligatorios para generar el fichero.
+- **NIF del representante legal**, si corresponde.
+- **Declaración sustitutiva** y **Número de la declaración sustituida**, si la declaración sustituye a otra ya presentada (ver [Presentación de declaraciones sustitutivas](#presentacion-de-declaraciones-sustitutivas)).
+- **Nombre del fichero** (opcional). Si se deja vacío, el fichero se llama `Modelo_347_<año>_<fecha>_<hora>.txt`, por ejemplo `Modelo_347_2026_20270115_1124.txt`, y cada generación queda como un adjunto distinto. Si se indica un nombre, Etendo le quita los acentos y los caracteres no válidos y le añade `.txt` si no tiene extensión; al generar de nuevo, el adjunto con ese nombre se reemplaza.
+
+Al calcular, se guardan además la **Fecha de cálculo** y el **NIF del declarante** y **Nombre del declarante**, tomados de la organización. El fichero usa siempre estos datos guardados.
+
+En la barra de estado de la declaración se ven el estado (**Borrador** o **Presentada**) y los totales de las líneas incluidas: **Total declarados**, **Importe total**, **Total inmuebles** e **Importe total de arrendamientos**.
+
+![Declaraciones del modelo 347 - Declaración](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-cabecera.png)
+
+!!! info
+    Solo puede haber una declaración en **Borrador** por organización y ejercicio. Si ya hay una declaración presentada para la organización y el ejercicio, la nueva tiene que marcarse como **Declaración sustitutiva**.
+
+#### Calcular
+
+El botón **Calcular** (disponible mientras la declaración está en **Borrador**) calcula la declaración con el mismo criterio que el `Generador de declaraciones de impuestos`:
+
+- Tiene en cuenta los impuestos configurados en la declaración y los tipos de documento de `AEAT 347 Tipo de documento`.
+- Incluye solo los terceros cuyas operaciones superan 3.005,06 € y los cobros en efectivo que superan 6.000,00 €.
+- Suma en un único declarado todos los terceros con el mismo NIF, también los inactivos: sus operaciones se declaran igual. El nombre y la dirección del declarado se toman del tercero creado más recientemente entre los que tienen dirección fiscal, prefiriendo los activos. Si un tercero tiene varias direcciones fiscales, se usa la más reciente.
+- Separa los arrendamientos, las transmisiones de inmuebles, la inversión del sujeto pasivo y las operaciones con IVA de caja (RECC).
+
+!!! note
+    Los terceros inactivos que tienen operaciones en el año se incluyen en la declaración como cualquier otro tercero.
+
+El resultado se guarda en las solapas:
+
+- **Declarados**: una línea por cada tercero declarado. Un mismo tercero puede tener varias líneas, según el **Tipo de registro**:
+
+    | Tipo de registro | Cuándo aparece |
+    | --- | --- |
+    | Operaciones | Compras o ventas del tercero que superan el límite. |
+    | Solo cobros en metálico | Cobros en efectivo de facturas de un ejercicio anterior, sin operaciones en el año de la declaración. |
+    | Criterio de caja de ejercicios anteriores | Operaciones de años anteriores acogidas al criterio de caja (RECC) cuyo importe se devenga en el año de la declaración. |
+    | Arrendamiento de local de negocio | Registro separado con los arrendamientos del tercero. |
+    | Inversión del sujeto pasivo | Registro separado con las operaciones con inversión del sujeto pasivo. |
+
+    Cada línea incluye:
+
+    - **Clave de operación**: `A - Adquisiciones` o `B - Entregas`.
+    - Datos del tercero: NIF, nombre, código de provincia, código del país (por ejemplo, `FR` para Francia) y **NIF operador comunitario**.
+    - Importe anual y por trimestre.
+    - **Importe percibido en metálico** y **Ejercicio de devengo del metálico**.
+    - **Transmisiones de inmuebles**, anual y por trimestre.
+    - Las marcas **Arrendamiento de local de negocio**, **Inversión del sujeto pasivo** y **Criterio de caja**, y el **Importe devengado por criterio de caja**.
+
+- **Detalle**: las facturas y los cobros en efectivo que forman los importes de cada declarado. Contiene la misma información que los ficheros `Facturas.csv` y `Metalico.csv` del `Generador de declaraciones de impuestos`, con un **Tipo de origen** (`Factura` o `Cobro en metálico`) y, en las facturas, el **Tipo de línea** (`Normal`, `Arrendamiento`, `Transmisión de inmuebles` o `Inversión del sujeto pasivo`).
+- **Inmuebles**: los locales arrendados del declarado (productos marcados como `Local arrendado`), con su importe, situación, referencia catastral y dirección. Estos datos se copian del producto en el momento del cálculo.
+
+![Declaraciones del modelo 347 - Detalle](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-detalle.png)
+
+![Declaraciones del modelo 347 - Inmuebles](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-inmuebles.png)
+
+Al terminar, Etendo muestra cuántos declarados se han añadido, cuántos se han mantenido por modificaciones manuales y cuántos de los incluidos en el fichero tienen errores.
+
+![Declaraciones del modelo 347 - Resultado de Calcular](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-calcular-mensaje.png)
+
+Durante el cálculo se validan los datos de cada declarado (ver [Validación de los datos de los declarados](#validacion-de-los-datos-de-los-declarados)). El resultado se ve en cada línea, en los campos **Estado de validación** (`Correcto` o `Con errores`) y **Mensaje de error**.
+
+![Declaraciones del modelo 347 - Declarados](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-declarados.png)
+
+!!! note
+    Un tercero sin dirección no detiene el cálculo: aparece en la declaración con el error correspondiente, para que pueda corregirse antes de generar el fichero.
+
+##### Volver a calcular
+
+Se puede volver a calcular la declaración todas las veces necesarias mientras esté en **Borrador**, por ejemplo después de corregir un tercero o una factura:
+
+- Las líneas con la casilla **Manual** marcada (modificadas a mano) se conservan con sus importes. El NIF, el nombre, la dirección y los datos del inmueble sí se actualizan con los valores actuales del tercero y del producto, para que se vean las correcciones hechas en esas ventanas.
+- El resto de líneas se borra y se calcula de nuevo.
+- El detalle de todas las líneas se vuelve a calcular siempre.
+
+Como una línea conservada mantiene sus datos, los errores de su tercero (por ejemplo, un NIF no válido) podrían pasar desapercibidos. Por eso, Etendo los muestra como un aviso en el **Mensaje de error** y, al terminar el cálculo, añade un mensaje con un enlace a esas líneas. El aviso no cambia el **Estado de validación** de la línea ni impide generar el fichero: revíselo y, si el error es real, corrija el tercero, desmarque **Manual** y vuelva a calcular.
+
+#### Revisar y corregir
+
+Mientras la declaración está en **Borrador**, se pueden modificar:
+
+- en la solapa **Declarados**, los importes y la casilla **Incluido en el fichero**;
+- en la solapa **Inmuebles**, el **Importe**.
+
+Al modificarlos, Etendo marca automáticamente la casilla **Manual** de la línea, que se conserva al volver a calcular. Para descartar los cambios manuales, desmarque **Manual** en el declarado y en sus inmuebles y haga clic en **Calcular**: la línea se calcula de nuevo con los datos de origen.
+
+Al guardar un declarado con importes modificados, Etendo comprueba que:
+
+- los importes no tengan más de 2 decimales ni más de 13 dígitos en la parte entera;
+- el **Importe percibido en metálico** no sea negativo;
+- los importes trimestrales sumen el importe anual, en las operaciones y en las transmisiones de inmuebles (salvo en las líneas de criterio de caja).
+
+Si algo no cuadra, no se guarda y se muestra el motivo, por ejemplo: «No se pueden guardar los importes del declarado: los importes trimestrales de las operaciones no suman el importe anual».
+
+- **Excluir un declarado**: desmarcar **Incluido en el fichero**. La línea no se incluye en el fichero y los totales de la declaración se calculan sin ella.
+- **Datos del tercero, su dirección o el producto** (NIF, nombre, provincia, país, datos del inmueble): son de solo lectura en la ventana. Se corrigen en el tercero o en el producto y después se vuelve a **Calcular**.
+- **Importes incorrectos en origen**: lo recomendable es corregir el documento de origen (factura, cobro o abono) y volver a **Calcular**. La solapa **Detalle** muestra qué documentos forman cada importe.
+
+![Declaraciones del modelo 347 - Líneas modificadas a mano y excluidas](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-edicion-manual.png)
+
+!!! tip
+    Si un mismo tercero se dio de alta varias veces con el NIF mal escrito y entre todas superan el límite de 3.005,06 €, corrija el NIF en los terceros y vuelva a calcular: la agrupación por NIF las une en un único declarado, con todo su detalle.
+
+!!! note
+    No se pueden añadir declarados a mano. Si falta un tercero que debería declararse, revise sus documentos y vuelva a calcular.
+
+#### Generar el fichero
+
+El botón **Generar fichero** escribe el fichero `.txt` a partir de las líneas guardadas en la ventana, sin volver a calcular: solo se incluyen los declarados con **Incluido en el fichero** marcado, cada uno seguido de sus inmuebles. Por eso, los cambios manuales llegan al fichero. El fichero se descarga y, además, queda adjunto a la declaración.
+
+![Declaraciones del modelo 347 - Fichero adjunto](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-fichero-adjunto.png)
+
+Antes de generarlo, Etendo comprueba que:
+
+- la declaración esté calculada y tenga **Persona de contacto**, **Teléfono de contacto** y, si es sustitutiva, el **Número de la declaración sustituida**;
+- la organización tenga NIF;
+- haya al menos un declarado incluido;
+- ningún declarado incluido tenga **Estado de validación** `Con errores`. Los datos de las líneas se vuelven a validar, porque los importes pueden haberse modificado después de calcular. Si hay errores, no se genera el fichero y el mensaje enlaza a las líneas afectadas. Los avisos de las líneas manuales (ver [Volver a calcular](#volver-a-calcular)) no impiden generarlo;
+- los totales de la declaración no superen los 13 dígitos en la parte entera que admite el fichero.
+
+![Declaraciones del modelo 347 - Error al generar el fichero](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-generar-error.png)
+
+!!! note
+    Una línea calculada (sin **Manual** marcado) que tiene errores sigue con errores hasta que se corrige el origen (el tercero, su dirección o el producto) y se vuelve a **Calcular**. Generar el fichero de nuevo no basta, porque esos errores no siempre se pueden comprobar a partir de los datos de la línea.
+
+El fichero se puede volver a generar en cualquier momento, también con la declaración presentada (por ejemplo, si se borró el adjunto). En ese caso, el fichero es igual al presentado, aunque la organización haya cambiado después su NIF o su nombre.
+
+#### Marcar como presentada y reabrir
+
+Una vez presentado el fichero en la AEAT, el botón **Marcar como presentada** cambia el estado de la declaración a **Presentada**. Antes vuelve a validar las líneas, igual que al generar el fichero.
+
+![Declaraciones del modelo 347 - Declaración presentada](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-presentada.png)
+
+Una declaración presentada es de solo lectura: no se pueden modificar ni borrar la declaración, sus declarados, inmuebles o detalle. Tampoco se pueden eliminar las facturas y cobros que forman parte de su detalle.
+
+Si marcó la declaración como presentada por error, o la AEAT no aceptó el fichero, el botón **Reabrir** la devuelve a **Borrador** para corregirla. No se puede reabrir si ya hay otra declaración en **Borrador** o una declaración sustitutiva posterior presentada para la misma organización y ejercicio.
+
+### Generador de declaraciones de impuestos
+
+:material-menu: `Gestión Financiera` > `Contabilidad` > `Herramientas de análisis` > `Generador de declaraciones de impuestos`
+
+Esta opción genera directamente el fichero, sin guardar la declaración en la aplicación.
 
 ![Generador de declaraciones de impuestos](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/generador-declaraciones-impuestos.png)
 
-### Datos de entrada
+#### Datos de entrada
 
 El usuario deberá introducir los siguientes datos para generar el modelo 347:
 
@@ -262,7 +439,7 @@ En el módulo [`Spain AEAT Modelo 347 for APR`](https://marketplace.etendo.cloud
 !!! note
     Los dos ficheros adicionales de formato `*.csv` sólo se generan si la declaración del 347 tiene contenido.
 
-### Fichero `Facturas.csv`
+#### Fichero `Facturas.csv`
 
 El fichero csv `XXXFacturas.csv` incluye las siguientes columnas:
 
@@ -289,7 +466,7 @@ El fichero csv `XXXFacturas.csv` incluye las siguientes columnas:
 - **Tipo de Línea**
     Dado que en el 347 se tiene que incluir de forma separada tanto los arrendamientos como las transmisiones de bienes inmuebles y operaciones de inversión del sujeto pasivo, por tanto, en este campo las opciones que hay son `vacío` para operaciones de compra/venta normales, `Arrendamientos`, `Transmisión B. Inmuebles` e `Inversión Sujeto Pasivo`.
 
-### Fichero `Metalico.csv`
+#### Fichero `Metalico.csv`
 
 El fichero csv `XXXMetalico.csv` incluye las siguientes columnas:
 
@@ -314,6 +491,42 @@ Estos ficheros csv permiten saber, por ejemplo:
 -   qué tercero no se debe incluir en la declaración por no haberse superado el límite de 3.005,06 €.
 -   cuáles son las facturas de compra cuya suma equivale al `Importe Anual/Trimestral de Operaciones` realizadas con un proveedor en concreto.
 -   cuáles son los cobros en efectivo cuya suma equivale al `Importe percibido en metálico` de un cliente concreto incluido en la declaración.
+
+!!! info
+    En la ventana [Declaraciones del modelo 347](#ventana-declaraciones-del-modelo-347), esta misma información se consulta en la solapa **Detalle** de cada declarado, sin necesidad de abrir los ficheros CSV.
+
+### Validación de los datos de los declarados
+
+Tanto la ventana `Declaraciones del modelo 347` como el `Generador de declaraciones de impuestos` comprueban los datos de los terceros que se van a declarar antes de generar el fichero:
+
+- **NIF, NIE y CIF**: que el formato sea válido y que la letra o el dígito de control sea correcto. Se aceptan letras en minúscula y NIF guardados sin los ceros iniciales.
+- **Caracteres no válidos**: los espacios, guiones y puntos se eliminan automáticamente (por ejemplo, `B-12.345.678` se declara como `B12345678`), sin necesidad de corregir el tercero. Cualquier otro carácter que no sea una letra o un dígito (por ejemplo, `/` o `_`) es un error.
+- **NIF vacío** en terceros españoles y en terceros de otros países de la Unión Europea.
+- **Tercero sin dirección activa**. Si varios terceros comparten NIF, basta con que uno de ellos tenga dirección.
+
+Los terceros extranjeros (con la dirección en un país distinto de España) no se validan como NIF español: se declaran sin NIF, con el código de provincia `99` y el código del país. Los terceros de otros países de la UE se declaran además con el **NIF operador comunitario**, tomado del NIF del tercero, que por eso no puede estar vacío.
+
+En la ventana también se comprueban los datos de cada línea, porque pueden haberse modificado a mano:
+
+- que el nombre no esté vacío;
+- que los importes no tengan más de 2 decimales ni más de 13 dígitos en la parte entera, porque el fichero no admite más y los importes no se redondean;
+- que el **Importe percibido en metálico** no sea negativo;
+- que los importes trimestrales sumen el importe anual, en las operaciones y en las transmisiones de inmuebles (salvo en las líneas de criterio de caja, que solo tienen importe anual);
+- que el código de provincia esté entre `01` y `52` en España, o sea `99` fuera de España;
+- que el inmueble tenga una **Situación** informada y que tenga **Referencia catastral** cuando la situación es `Referencia catastral válida, excepto País Vasco o Navarra` o `Referencia catastral válida en el País Vasco o Navarra`.
+
+Cómo se muestran los errores:
+
+- **Ventana `Declaraciones del modelo 347`**: cada línea muestra su **Estado de validación** y el **Mensaje de error**. No se puede generar el fichero ni marcar la declaración como presentada mientras haya declarados incluidos con errores.
+- **`Generador de declaraciones de impuestos`**: si hay errores, no se genera el fichero y se muestra un único mensaje con todos los terceros que deben corregirse, en lugar de detenerse en el primero.
+
+![Generador de declaraciones de impuestos - Error de validación](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/generador-347-error-nif.png)
+
+Para corregir los errores:
+
+- **NIF, nombre o dirección del tercero**: corríjalos en la ventana `Tercero`. Después, en la ventana `Declaraciones del modelo 347` haga clic en **Calcular**; en el `Generador de declaraciones de impuestos`, en **Generar fichero**.
+- **Importes de la línea** (trimestres que no suman el anual, decimales, importe en metálico negativo; solo en la ventana): corrija los importes en la solapa **Declarados**, o desmarque **Manual** y haga clic en **Calcular** para recuperar los importes calculados.
+- **Datos del inmueble**: corríjalos en el producto y haga clic en **Calcular**.
 
 ## Casos de usuario
 
@@ -456,11 +669,14 @@ Para ello, el usuario deberá realizar en la aplicación los cambios en los dato
 
 ![Declaración sustitutiva](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaracion-sustitutiva.png)
 
+En la ventana [Declaraciones del modelo 347](#ventana-declaraciones-del-modelo-347), si ya hay una declaración presentada para la organización y el ejercicio, se crea una declaración nueva marcando **Declaración sustitutiva** e indicando el **Número de la declaración sustituida**. La declaración original se mantiene como **Presentada**, y no se puede reabrir mientras la sustitutiva esté en **Borrador** ni después de presentarla.
+
 
 *[AEAT]: Agencia Estatal de Administración Tributaria
 *[IVA]: Impuesto sobre el Valor Añadido
 *[RECC]: Régimen Especial de Criterio de Caja
 *[NIF]: Número de Identificación Fiscal
+*[NIE]: Número de Identidad de Extranjero
 *[CIF]: Código de Identificación Fiscal
 *[TXT]: Fichero de texto plano con extensión .txt
 *[CSV]: Comma-Separated Values — fichero de valores separados por comas
