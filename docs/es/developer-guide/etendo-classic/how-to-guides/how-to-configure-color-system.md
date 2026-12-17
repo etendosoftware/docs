@@ -32,7 +32,7 @@ El siguiente procedimiento usa `M_Product_Category` como ejemplo.
 
 ### 1. Añadir la columna Color en el diccionario de datos { #1-add-the-color-column-in-the-data-dictionary }
 
-1. Accede al entorno Etendo ERP Classic con el rol **Administrador del sistema**.
+1. Accede a la interfaz clásica con el rol **Administrador del sistema**.
 2. Navega a la ventana **Tablas y columnas**.
 3. Busca la tabla maestra — en este caso, `M_Product_Category` (Categoría de producto). Esta es la tabla que está **siendo referenciada** por la clave foránea (p. ej., la tabla a la que otras tablas apuntan mediante `M_Product_Category_ID`). La columna de color debe añadirse aquí, no en la tabla que referencia.
 4. En la pestaña **Columnas**, crea una nueva columna usando el prefijo del módulo (p. ej., `EM_CRM_Color` o `EM_SMF_Color`).
@@ -50,13 +50,13 @@ El siguiente procedimiento usa `M_Product_Category` como ejemplo.
     ./gradlew smartbuild
     ```
 
-2. Navega a la ventana **Ventana, pestaña y campo** en Etendo Classic.
+2. Navega a la ventana **Ventana, pestaña y campo** en la interfaz clásica.
 3. Busca la ventana **Categoría de producto**.
-4. En la pestaña **Campo**, comprueba si la nueva columna ya aparece. Si no aparece, usa el proceso **Crear campos desde el Diccionario de Aplicación** (disponible en la barra de herramientas de la pestaña) para sincronizar los campos de la ventana con la definición de columna actualizada. Este paso hace que el campo sea visible en la interfaz del ERP Classic.
+4. En la pestaña **Campo**, comprueba si la nueva columna ya aparece. Si no aparece, usa el proceso **Crear campos desde el Diccionario de Aplicación** (disponible en la barra de herramientas de la pestaña) para sincronizar los campos de la ventana con la definición de columna actualizada. Este paso hace que el campo sea visible en la interfaz clásica.
 
 ### 3. Verificar la configuración { #3-verify-the-configuration }
 
-1. Abre la ventana **Categoría de producto** en Etendo Classic.
+1. Abre la ventana **Categoría de producto** en la interfaz clásica.
 2. Selecciona un registro existente (p. ej., la categoría *Standard*).
 3. Introduce un valor de color hex en el nuevo campo (p. ej., `#8E44AD`) y guarda.
 4. Abre la UI de Workspace y navega a la ventana **Productos** (`M_Product`).
