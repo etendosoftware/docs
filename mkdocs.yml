@@ -412,6 +412,7 @@ plugins:
                 - Differences with Classic: user-guide/new-ui/differences-with-classic.md
                 - How to Guides:
                   - How to Use the Color System: user-guide/new-ui/how-to-guides/how-to-configure-color-system.md
+                  - How to Show Your Company Logo: user-guide/new-ui/how-to-guides/how-to-show-your-company-logo.md
 
             - Developer Guide:
               - Overview: developer-guide/overview.md
@@ -975,6 +976,7 @@ plugins:
             How to Run an Initial Client Setup Process: Cómo Ejecutar un Proceso de Configuración Inicial de Entidad
             How to Run Self-Hosted Models with Ollama: Cómo Ejecutar Modelos Auto-Alojados con Ollama
             How to Send Emails on Events: Cómo Enviar Correos en Eventos
+            How to Show Your Company Logo: Cómo Mostrar el Logo de su Empresa
             How to Start RX as Service: Cómo Iniciar RX como Servicio
             How to Transfer Funds Between Financial Accounts: Cómo Transferir Fondos entre Cuentas Financieras
             How to Use Advanced Sequences: Cómo Usar Secuencias Avanzadas
@@ -1460,6 +1462,7 @@ nav:
       - Differences with Classic: user-guide/new-ui/differences-with-classic.md
       - How-To Guides:
         - How to Use the Color System: user-guide/new-ui/how-to-guides/how-to-configure-color-system.md
+        - How to Show Your Company Logo: user-guide/new-ui/how-to-guides/how-to-show-your-company-logo.md
 
   - Developer Guide:
     - Overview: developer-guide/overview.md
