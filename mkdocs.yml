@@ -409,6 +409,7 @@ plugins:
                     - SQL Expert: user-guide/etendo-copilot/bundles/sql-expert.md
               - New UI:
                 - User Interface Improvements: user-guide/new-ui/ui-improvements.md
+                - Differences with Classic: user-guide/new-ui/differences-with-classic.md
                 - How to Guides:
                   - How to Use the Color System: user-guide/new-ui/how-to-guides/how-to-configure-color-system.md
 
@@ -816,6 +817,7 @@ plugins:
             Deep Linking: Enlace Profundo
             Developer Changelog: Registro de Cambios del Desarrollador
             Developer Guide: Guía del Desarrollador
+            Differences with Classic: Diferencias con Classic
             Developer Tools: Herramientas del Desarrollador
             Development Model: Modelo de Desarrollo
             Development Project Structure: Estructura del Proyecto de Desarrollo
@@ -1455,6 +1457,7 @@ nav:
           - SQL Expert: user-guide/etendo-copilot/bundles/sql-expert.md
     - New UI:
       - User Interface Improvements: user-guide/new-ui/ui-improvements.md
+      - Differences with Classic: user-guide/new-ui/differences-with-classic.md
       - How-To Guides:
         - How to Use the Color System: user-guide/new-ui/how-to-guides/how-to-configure-color-system.md
 
