@@ -271,8 +271,11 @@ Dos reglas más:
 - **Sin estado entre aperturas.** La nueva interfaz vuelve a ejecutar el archivo cada vez que se abre un diálogo de
   proceso, sobre un `OB` nuevo. Una caché o un contador guardado en `OB.<Módulo>` empieza vacío cada vez, y un diálogo
   nunca afecta a otro. El código del nivel superior del archivo solo debería definir funciones y constantes.
-- **Los mensajes son texto plano, con enlaces como acciones.** La barra de mensajes conserva solo las etiquetas de
-  formato y descarta los `onclick` en línea: los enlaces van en las `actions` del mensaje.
+- **Los mensajes solo interpretan enlaces a registros y enlaces externos.** En un mensaje, de un script o del servidor,
+  la nueva interfaz conserva las etiquetas de formato, los enlaces externos (`https://…`, `mailto:…`) y los enlaces que
+  abren un registro: `<a href="#" onclick="OB.Utilities.openDirectTab('<id de solapa>', '<id de registro>')">`. Cualquier
+  otro `onclick` se elimina y su texto queda. Vea
+  [Cómo abrir registros desde los mensajes en la nueva interfaz](how-to-open-records-from-messages.md).
 
 ### Paso 4 — Revisar el archivo (opcional) { #step-4-check-the-file }
 
@@ -443,7 +446,7 @@ OB.ACME.Process.scan = async function (params, view) {
 | **Grillas insertadas** | Selección (`getSelectedRecords`, `getSelectedRecord`, `selectedIds`, `selectRecord`, …), filas (`getRecord`, `grid.data` con `getLength()`, `get(i)`, `getRange(start, end)` — un rango que pasa las filas cargadas pide la página siguiente), valores de edición (`setEditValue`, `getEditValues`, `getEditedCell`), `refreshGrid()`, `setCriteria(...)`, `disable()` / `enable()`, `show()` / `hide()`, botones por fila (`setRowActions`) y `fireOnPause`. Una propiedad que asigne a una grilla se conserva entre sus usos. |
 | **Llamadas al servidor** | `OB.RemoteCallManager.call(handler, data, params, callback)` con el callback de la interfaz clásica, `OB.Datasource.create(...).fetchData(...)` y las funciones `callAction`, `callDatasource`, `callServlet`. |
 | **Diálogos y aviso de espera** | `isc.confirm` / `ask` / `warn` / `say` con el callback de la interfaz clásica (o como promesas); `isc.showPrompt(text)` / `isc.clearPrompt()` mientras se espera al servidor. |
-| **Barra de mensajes del diálogo** | `view.messageBar.setMessage(type, title, text, actions?)` con `isc.OBMessageBar.TYPE_*` / `OB.MessageBar.TYPE_*`. |
+| **Barra de mensajes del diálogo** | `view.messageBar.setMessage(type, title, text, actions?)` con `isc.OBMessageBar.TYPE_*` / `OB.MessageBar.TYPE_*`. El texto puede tener etiquetas de formato, enlaces externos y enlaces `OB.Utilities.openDirectTab`. |
 | **Procesos anidados** | `view.openProcess(params)` abre otro diálogo de proceso encima; el `onRefresh` del padre se ejecuta cuando se cierra. |
 | **El espacio de nombres `OB`** | `OB.I18N.getLabel`, `OB.PropertyStore`, `OB.Format`, `OB.Utilities.Number.JSToOBMasked`, `OB.Utilities.Action.set/execute/executeJSON`, `OB.Utilities.encodeXMLEscape`, `OB.Utilities.getLocationUrlWithoutFragment`, `OB.Application.contextUrl`, `OB.Constants`, `OB.User`, `OB.OnChangeRegistry`. |
 | **Utilidades de `isc`** | `isc.isA.*`, `isc.addProperties`, `isc.clone`, `isc.shallowClone`. |
@@ -461,7 +464,7 @@ Lo que la nueva interfaz no implementa lanza `"<api> is not implemented yet"` en
 | Carga | los archivos del módulo se cargan una vez, sobre un único `OB` global | los archivos `newui/` se ejecutan en cada apertura de un diálogo, sobre el `OB` de ese diálogo |
 | SmartClient | clases, popups, formularios, componentes de celda | no disponible (consulte el [Paso 3](#step-3-remove-the-smartclient-code)); los popups propios son [componentes de módulo](#popups-of-your-own-module-components) |
 | Arreglos y textos | métodos de SmartClient en todos los arreglos y textos | solo métodos nativos |
-| Mensajes | HTML con `onclick` en línea | solo etiquetas de formato; enlaces como acciones del mensaje |
+| Mensajes | cualquier HTML, con cualquier `onclick` en línea | etiquetas de formato, enlaces externos y enlaces `OB.Utilities.openDirectTab`; cualquier otro `onclick` se elimina |
 | Cambio de un parámetro de texto | se dispara al salir del campo | se dispara mientras se escribe, tras una pausa breve |
 | Falla una acción del servidor en `OB.RemoteCallManager.call` | aviso "Error occured: …" y luego el callback se ejecuta sin datos | el mismo aviso; el callback se ejecuta cuando el usuario lo cierra |
 | Personalizaciones de ventanas | cambios de campos, botones de la barra de herramientas y visualizaciones de ventanas | no las cubre esta guía: se aplica solo al JavaScript de los Procesos definidos |
