@@ -34,6 +34,11 @@ When a client has no menu logo of its own, the New UI shows the **Default Your C
 4. Optionally, fill in **Your Company URL** and **Support Contact**: the login logos open these addresses in a new tab, as in the classic UI.
 5. Save the record.
 
+![Logos section of the System Info window with the login, menu and document logos](../../../assets/user-guide/newui/how-to-guides/company-logo/system-info-logos.png)
+
+!!! note
+    The login logos are the same for every client: the login page is shown before the user logs in, so it cannot know the client yet.
+
 ---
 
 ## Step 2 — Load the Menu Logo of Each Client
@@ -42,14 +47,25 @@ When a client has no menu logo of its own, the New UI shows the **Default Your C
 2. Go to the **Information** tab.
 3. Load your image in **Your Company Menu Image** and save.
 
+![Information tab of the Client window with the Your Company Menu Image field](../../../assets/user-guide/newui/how-to-guides/company-logo/client-info-menu-logo.png)
+
 To use one logo for every client, load it instead in **Default Your Company Menu Image** of the **System Info** window.
+
+!!! note
+    The logo loaded in the **Organization** window, **Information** tab, is used only in printed documents, such as invoices or orders. The New UI does not show it on screen.
 
 ---
 
 ## Step 3 — Check the New UI
 
 1. Open the login page of the New UI: it shows the login logos.
+
+    ![Login page of the New UI with the company logo at the top and the IT service logo below the form](../../../assets/user-guide/newui/how-to-guides/company-logo/login-logos.png)
+
 2. Log in: the side menu shows the menu logo of the client of your role.
+
+    ![Side menu of the New UI with the menu logo of the client](../../../assets/user-guide/newui/how-to-guides/company-logo/menu-logo.png)
+
 3. Change to a role of another client: the side menu shows the logo of that client.
 
 A changed logo shows on the next login, without clearing the browser cache.
@@ -65,8 +81,3 @@ The New UI keeps the height of every logo fixed and adjusts its width to keep it
 
 Use a PNG with a transparent background or an SVG. In dark mode, logos are shown on a light background so that a dark logo stays visible.
 
----
-
-## Brand Colors
-
-The logos do not change the colors of the New UI. To use your brand colors, see [How to Use the Color System](how-to-configure-color-system.md) and the styles guide for modules.
