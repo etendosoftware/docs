@@ -411,7 +411,6 @@ plugins:
                 - User Interface Improvements: user-guide/new-ui/ui-improvements.md
                 - Differences with Classic: user-guide/new-ui/differences-with-classic.md
                 - How to Guides:
-                  - How to Migrate Classic Process JavaScript: user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
                   - How to Use the Color System: user-guide/new-ui/how-to-guides/how-to-configure-color-system.md
 
             - Developer Guide:
@@ -689,6 +688,9 @@ plugins:
                   - Create New Subapplication: developer-guide/etendo-mobile/tutorials/create-new-subapplication.md
                 #  - Use PDF utilities: developer-guide/etendo-mobile/tutorials/use-pdf-utilities.md
                 - Etendo UI Library: "https://main--65785998e8389d9993e8ec4c.chromatic.com"
+              - New UI:
+                - How to Guides:
+                  - How to Migrate Process JavaScript to the New UI: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
             - What's New:
               - ✨ Etendo News: whats-new/etendo-news.md
               - Etendo Release Cycle: whats-new/etendo-release-cycle.md
@@ -1457,7 +1459,6 @@ nav:
       - User Interface Improvements: user-guide/new-ui/ui-improvements.md
       - Differences with Classic: user-guide/new-ui/differences-with-classic.md
       - How-To Guides:
-        - How to Migrate Classic Process JavaScript: user-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
         - How to Use the Color System: user-guide/new-ui/how-to-guides/how-to-configure-color-system.md
 
   - Developer Guide:
@@ -1737,6 +1738,9 @@ nav:
         - Create New Subapplication: developer-guide/etendo-mobile/tutorials/create-new-subapplication.md
       #  - Use PDF utilities: developer-guide/etendo-mobile/tutorials/use-pdf-utilities.md
       - Etendo UI Library: "https://main--65785998e8389d9993e8ec4c.chromatic.com"
+    - New UI:
+      - How to Guides:
+        - How to Migrate Process JavaScript to the New UI: developer-guide/new-ui/how-to-guides/how-to-migrate-classic-javascript-code.md
   - What's New:
     - ✨ Etendo News: whats-new/etendo-news.md
     - Etendo Release Cycle: whats-new/etendo-release-cycle.md
