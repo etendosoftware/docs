@@ -11,7 +11,7 @@ status: new
 
 ## Overview
 
-The New UI shows the logos configured in the classic UI, so every installation and every client can show its own brand without a custom build:
+The New UI shows the logos configured in the **System Info** and **Client** windows, so every installation and every client can show its own brand without a custom build:
 
 | Logo | Where it is configured | Where the New UI shows it |
 | --- | --- | --- |
@@ -28,13 +28,17 @@ When a client has no menu logo of its own, the New UI shows the **Default Your C
 
 ## Step 1 — Load the Login Logos
 
-1. Log in to the **classic UI** with the **System Administrator** role.
-2. Open the **System Info** window.
-3. Load your images in **Default Your Company Login Image** and, if you have an IT service provider, in **Default Your It Service Login Image**.
-4. Optionally, fill in **Your Company URL** and **Support Contact**: the login logos open these addresses in a new tab, as in the classic UI.
-5. Save the record.
+1. Log in to the New UI with the **System Administrator** role.
+2. Open **General Setup** > **Application** > **System Info**.
+3. Load your image in **Default Your Company Login Image**, in the **Logos settings** section, and, if you have an IT service provider, in **Default Your It Service Login Image**.
+4. Optionally, fill in **Your Company URL** and **Support Contact**: the login logos open these addresses in a new tab.
+5. Click **Save Changes**.
 
-![Logos section of the System Info window with the login, menu and document logos](../../../assets/user-guide/newui/how-to-guides/company-logo/system-info-logos.png)
+![System Info window of the New UI with the logo fields](../../../assets/user-guide/newui/how-to-guides/company-logo/system-info.png)
+
+To load an image, click the empty image box and choose the file. To replace or remove an image, move the pointer over it and use the edit or delete button, then save the record.
+
+![Edit and delete buttons shown over an image field](../../../assets/user-guide/newui/how-to-guides/company-logo/image-field-actions.png)
 
 !!! note
     The login logos are the same for every client: the login page is shown before the user logs in, so it cannot know the client yet.
@@ -43,11 +47,12 @@ When a client has no menu logo of its own, the New UI shows the **Default Your C
 
 ## Step 2 — Load the Menu Logo of Each Client
 
-1. In the **classic UI**, open the **Client** window and select the client.
-2. Go to the **Information** tab.
-3. Load your image in **Your Company Menu Image** and save.
+1. Log in with a role of the client.
+2. Open **General Setup** > **Client** > **Client**.
+3. Go to the **Information** tab.
+4. Load your image in **Your Company Menu Image** and click **Save Changes**.
 
-![Information tab of the Client window with the Your Company Menu Image field](../../../assets/user-guide/newui/how-to-guides/company-logo/client-info-menu-logo.png)
+![Information tab of the Client window with the Your Company Menu Image field](../../../assets/user-guide/newui/how-to-guides/company-logo/client-information.png)
 
 To use one logo for every client, load it instead in **Default Your Company Menu Image** of the **System Info** window.
 
@@ -56,7 +61,7 @@ To use one logo for every client, load it instead in **Default Your Company Menu
 
 ---
 
-## Step 3 — Check the New UI
+## Step 3 — Check the Result
 
 1. Open the login page of the New UI: it shows the login logos.
 
