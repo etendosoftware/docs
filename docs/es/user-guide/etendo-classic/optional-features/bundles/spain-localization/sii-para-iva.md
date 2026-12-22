@@ -499,7 +499,7 @@ Es posible rectificar una factura de venta dada de alta en SII de forma correcta
 La rectificación de facturas de venta se deben gestionar y dar de alta en SII bien sea "Por Diferencias" o "Por Sustitución", tal y como se explica a continuación:
 
 !!! tip
-    Como alternativa más rápida a crear manualmente la factura rectificativa, puede utilizar el proceso [Crear Rectificación](./funcionalidades-generales-para-sifs.md#crear-rectificacion). Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa **Factura Rectificativa**, con los mismos importes en signo contrario, lista para ajustar según el tipo de rectificación que corresponda.
+    Como alternativa más rápida a crear manualmente la factura rectificativa, puede utilizar el proceso [Crear Rectificación](./funcionalidades-generales-para-sifs.md#crear-rectificacion). Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa **Factura Rectificativa**, con los mismos importes en signo contrario. La nueva factura ya tiene informados la **Clave tipo factura** (Factura Rectificativa), el **Tipo rectificativa** (Por Diferencias) y el motivo de rectificación indicado en el proceso.
 
 **Por Diferencias**, en este caso se registra una factura de tipo "Reverse" por el importe negativo correspondiente.
 
@@ -509,7 +509,7 @@ En este caso, al registrar la factura rectificativa por diferencias, dentro del 
 
 - **Clave tipo factura** = Factura Rectificativa
 - **Tipo Rectificativa** = Por Diferencias
-- **Motivo de la rectificación** = R1...R4, a seleccionar por el usuario según el motivo de la rectificación.
+- **Motivo de la rectificación** = R1...R5, a seleccionar por el usuario según el motivo de la rectificación.
 
 Este tipo de facturas rectificativas se deben crear con documentos del tipo "Reverse" (por ejemplo: "Reverse Sales Invoice"), e importes negativos, tal y como se muestra en la pantalla. Etendo mostrará un error en caso contrario.
 
@@ -541,7 +541,7 @@ Posteriormente, se crea la nueva factura con los importes correctos y con los si
 - **Tipo de documento** = AR Invoice (no reverse)
 - **Clave tipo factura** = Factura Rectificativa
 - **Tipo Rectificativa** = Por Sustitución
-- **Motivo de la rectificación** = R1...R4, a seleccionar por el usuario según el motivo de la rectificación.
+- **Motivo de la rectificación** = R1...R5, a seleccionar por el usuario según el motivo de la rectificación.
 - **Fecha de operación** = fecha de operación de la factura original
 
 ![](../../../../../../assets/drive/rdC0SMKqwDEIs85X9vxqT-gH-nz2YhzthhfKlLB_r9C21y2DwmdHFH5IAjvQSuPjMhDh68W3XBvEA1suciw55sUz01nQtcCjXQLCPLy4GM79hmE-0TnTPJWtlT9wqsIQiSjLi7NSbJQYNjLoePI.png)
@@ -570,13 +570,11 @@ Dentro del grupo de campos "AEAT SII" debemos indicar, tal y como se muestra en 
 - la "**Fecha registro contable**", que por defecto y para las facturas que se crean de forma manual se informa con la fecha actual, o fecha de creación de la factura en Etendo y, por tanto, registro de la factura recibida en Etendo.  
   Esta fecha de registro contable no tiene por qué coincidir con la fecha contable de la factura de compra.
 - la **Clave Tipo Factura**, que se debe puede informar con los siguientes valores:
-  - "**Factura**", que se corresponde con una clave de tipo de Factura "F1"
-  - "**Importación (DUA)**", que se corresponde con una clave de tipo de Factura "F5"
-  - "**Liquidación Complementaria Aduana IVA a la importación**", que se corresponde con una clave de tipo de Factura "LC"
-  - "**Justificante contable**", que se corresponde con una clave de tipo de Factura "F6"
-
-En el caso de las facturas de compra no es necesario indicar si se trata o no de una factura rectificativa.
-
+    - "**Factura**", que se corresponde con una clave de tipo de Factura "F1"
+    - "**Importación (DUA)**", que se corresponde con una clave de tipo de Factura "F5"
+    - "**Liquidación Complementaria Aduana IVA a la importación**", que se corresponde con una clave de tipo de Factura "LC"
+    - "**Justificante contable**", que se corresponde con una clave de tipo de Factura "F6"
+    - "**Factura rectificativa**", que se corresponde con una clave de tipo de Factura "R1 a R5", según el "**Motivo rectificación**" seleccionado. Consulte [Facturas Rectificativas de Compra](#facturas-rectificativas-de-compra).
 - La **Descripción maestro SII** de la operación, ya que en los ficheros XML no incluiremos información sobre las líneas de factura. En este caso, seleccionamos una descripción del maestro.
 - O bien introducimos directamente una descripción de la operación en el campo de texto libre "**Descripción SII**".  
   Si seleccionamos una descripción del maestro, ésta se muestra en el campo "Descripción SII" por defecto para que se pueda modificar/completar para esa operación/factura.
@@ -634,6 +632,44 @@ Finalmente, en la cabecera de la factura de compra enviada a SII de forma manual
 
 ![](../../../../../../assets/drive/Qj4R1IM6iiRpAwD5W06pJn2eqh9uR_mlF5dhG82eF3WkUc7_9mVb9jrw8EinOCeDZJL2U1kSXGoHnWZQ7vTV-ykEAu_PUGcAfengKKCFtGrRR89qnQGMNryBR9kWqseAky2pyK-f5XwISH1dPl4.png)
 
+##### **Facturas Rectificativas de Compra**
+
+Cuando un proveedor emite una factura rectificativa, esta se registra en Etendo como una factura de compra rectificativa y se informa al Libro de Facturas Recibidas con una clave de tipo de factura **R1** a **R5**.
+
+!!! tip
+    Como alternativa más rápida a crear manualmente la factura rectificativa, puede utilizar el proceso [Crear Rectificación](./funcionalidades-generales-para-sifs.md#rectificaciones-de-compra) desde la factura de compra original. La nueva factura ya tiene informados la **Clave tipo factura**, el **Tipo rectificativa** (Por diferencias), el motivo de rectificación y la **Descripción SII** indicados en el proceso.
+
+Dentro del grupo de campos **Suministro Inmediato de Información (SII)** de la ventana **Factura (Proveedor)** se debe indicar:
+
+- **Clave tipo factura** = Factura rectificativa
+- **Tipo rectificativa** = Por diferencias
+- **Motivo rectificación** = R1...R5, a seleccionar por el usuario según el motivo de la rectificación.
+
+**Tipo rectificativa** y **Motivo rectificación** solo se muestran si la organización está acogida al SII y la **Clave tipo factura** es Factura rectificativa.
+
+![](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/funcionalidades-generales-para-sifs/rectificativa-compra-sii.png)
+
+En el campo **Referencia del Proveedor** de la cabecera se debe indicar el número de la factura rectificativa que emitió el proveedor (no el de la factura original). Además, en la solapa **Factura Rectificativa** se deben indicar las facturas del proveedor que se rectifican.
+
+!!! info
+    Las facturas de compra rectificativas solo pueden ser **por diferencias**. La rectificación por sustitución no está soportada en compras.
+
+Antes del alta en SII, Etendo valida que:
+
+- Si el tipo de documento de la factura es rectificativo, la **Clave tipo factura** (cuando está informada) sea Factura rectificativa. En caso contrario se muestra el mensaje *"El tipo de documento de la factura es rectificativo, por lo que su clave de tipo de factura del SII debe ser Factura rectificativa (R)."*
+- Si la **Clave tipo factura** es Factura rectificativa, el **Tipo rectificativa** sea Por diferencias. En caso contrario se muestra el mensaje *"Las facturas de compra rectificativas solo pueden ser por diferencias (I). La rectificación por sustitución (S) no está soportada en compras."*
+
+Estas validaciones también se aplican al corregir el error de factura duplicada, tanto desde la factura (**Corrección factura duplicada en SII**) como con el proceso **Corregir error factura duplicada (background)**.
+
+Al dar de alta la factura en SII, el fichero XML registrará de forma automática la siguiente información:
+
+- Tipo Factura = R1...R5, según el motivo de la rectificación
+- Tipo Rectificativa = I (por diferencias)
+- Número de factura = la **Referencia del Proveedor** de la rectificativa
+- Facturas rectificadas = por cada factura de la solapa **Factura Rectificativa** que tenga informada la **Referencia del Proveedor**, su número (esa referencia) y su fecha de expedición.
+
+Las facturas de la solapa **Factura Rectificativa** que no tengan informada la **Referencia del Proveedor** no se incluyen en el fichero; revise que todas la tengan antes del alta.
+
 ##### **Facturas de Importación (DUA)**
 
 Las **importaciones con DUA** se deben anotar en el Libro Registro de Facturas Recibidas con la clave tipo de factura “F5”.
@@ -676,13 +712,11 @@ Dentro del grupo de campos "AEAT SII" estarán informados los campos:
 - la _"Fecha Operación"_, que por defecto se informa con la misma fecha que la "Fecha de la factura", fecha actual o de creación de la factura en Etendo, si bien el usuario la puede modificar.
 - la "**Fecha registro contable**", que por defecto se consignará en blanco hasta el momento en que la factura sea contabilizada con la fecha en la que se ha realizado el asiento, independientemente de la fecha en la que se hayan imputado los apuntes contables en el libro diario. El botón de Alta en SII permanecerá deshabilitado hasta que se produzca la contabilización del documento. Si la factura se descontabiliza antes de suministrarla a SII, la fecha registro contable eliminará su contenido. En caso de que se hubiera producido ya el alta, y fuera necesaria realizar una Modificación por error registral, la fecha registro contable no cambiará al descontabilizar y reactivar la factura.
 - la _Clave Tipo Factura_, que se debe puede informar con los siguientes valores:
-  - "_Factura_", que se corresponde con una clave de tipo de Factura "F1"
-  - "_Importación (DUA)_", que se corresponde con una clave de tipo de Factura "F5"
-  - "_Liquidación Complementaria Aduana IVA a la importación_", que se corresponde con una clave de tipo de Factura "LC"
-  - "_Justificante contable_", que se corresponde con una clave de tipo de Factura "F6"
-
-En el caso de las facturas de compra no es necesario indicar si se trata o no de una factura rectificativa.
-
+    - "_Factura_", que se corresponde con una clave de tipo de Factura "F1"
+    - "_Importación (DUA)_", que se corresponde con una clave de tipo de Factura "F5"
+    - "_Liquidación Complementaria Aduana IVA a la importación_", que se corresponde con una clave de tipo de Factura "LC"
+    - "_Justificante contable_", que se corresponde con una clave de tipo de Factura "F6"
+    - "_Factura rectificativa_", que se corresponde con una clave de tipo de Factura "R1 a R5", según el "_Motivo rectificación_" seleccionado. Consulte [Facturas Rectificativas de Compra](#facturas-rectificativas-de-compra).
 - la _Descripción maestro SII_ de la operación, ya que en los ficheros XML no incluiremos información sobre las líneas de factura. En este caso seleccionamos una descripción del maestro.
 - o bien introducimos directamente una descripción de la operación en el campo de texto libre "_Descripción SII_".  
   Si seleccionamos una descripción del maestro, ésta se muestra en el campo "Descripción SII" por defecto para que se pueda modificar/completar para esa operación/factura.
@@ -1454,7 +1488,7 @@ Clave tipo factura = Factura Rectificativa
 
 Tipo Rectificativa = Por Sustitución
 
-Motivo de la rectificación = R1...R4, a seleccionar por el usuario según el motivo de la rectificación.
+Motivo de la rectificación = R1...R5, a seleccionar por el usuario según el motivo de la rectificación.
 
 Fecha Factura: 01-03-2018
 
@@ -1474,7 +1508,7 @@ Al dar de Alta esa factura de anulación en SII, el fichero XML registrará de f
 
 Al igual que la anterior factura que anula el importe de la original, el periodo asignado en SII, no se corresponde con la fecha de operación si no con la Fecha Factura (Julio), por lo que **pasará a formar parte de la liquidación del impuesto del mes de julio**.
 
-Si la emisión de una factura rectificativa, ya sea por diferencias o por sustitución, se produce en el mismo período del devengo de la operación. Es decir, la emisión de las distintas facturas (Factura original, anulación y rectificativa con motivos R1,R2,R3 Y R4) se emiten en un mismo mes, podrán liquidarse en la declaración del impuesto del mismo periodo.
+Si la emisión de una factura rectificativa, ya sea por diferencias o por sustitución, se produce en el mismo período del devengo de la operación. Es decir, la emisión de las distintas facturas (Factura original, anulación y rectificativa con motivos R1, R2, R3, R4 y R5) se emiten en un mismo mes, podrán liquidarse en la declaración del impuesto del mismo periodo.
 
 En el resto de casos en los que la fecha de operación de la factura original sea distinta a la emisión de las facturas correctivas posteriores, el periodo de liquidación será distinto.
 
