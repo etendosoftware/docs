@@ -23,11 +23,11 @@ Todas las fechas que se muestran en la interfaz de usuario se adaptan automátic
 
     **Nota para administradores:** El formato de fecha que se muestra en pantalla está controlado por la configuración del navegador. El formato utilizado para almacenar datos en el sistema lo configura por separado el administrador del sistema. Si observa una discrepancia entre lo que ve y lo que está almacenado, contacte con su administrador — los usuarios estándar no necesitan realizar ninguna acción.
 
-**Ejemplo de la UI clásica de Etendo**
+**Ejemplo de la interfaz clásica**
 
 <figure markdown="span">
-    ![Formato de fecha en Etendo Classic](../../assets/user-guide/newui/classic-date-1.png)
-    <figcaption>UI clásica de Etendo: las fechas se muestran en el formato estándar configurado en el sistema.</figcaption>
+    ![Formato de fecha en la interfaz clásica](../../assets/user-guide/newui/classic-date-1.png)
+    <figcaption>Interfaz clásica: las fechas se muestran en el formato estándar configurado en el sistema.</figcaption>
 </figure>
 
 **Ejemplo de la Etendo New UI con configuración regional (en-US):**
@@ -216,7 +216,7 @@ Un widget dedicado que muestra todas las ventanas favoritas del usuario como chi
 - Muestra un guion (**—**) como estado vacío cuando no hay favoritos configurados.
 
 !!! note
-    El widget de Favorites no existe en Etendo Classic. Es una funcionalidad exclusiva de la Etendo New UI.
+    El widget de Favorites no existe en la interfaz clásica. Es una funcionalidad exclusiva de la Etendo New UI.
 
 ## Correo electrónico desde la barra de herramientas { #email-from-toolbar }
 

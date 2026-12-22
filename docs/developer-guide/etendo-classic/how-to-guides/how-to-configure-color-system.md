@@ -32,7 +32,7 @@ The following procedure uses `M_Product_Category` as an example.
 
 ### 1. Add the Color Column in the Data Dictionary
 
-1. Access the Etendo ERP Classic environment with the **System Administrator** role.
+1. Access the classic UI with the **System Administrator** role.
 2. Navigate to the **Tables and Columns** window.
 3. Search for the master table — in this case, `M_Product_Category` (Product Category). This is the table **being referenced** by the foreign key (e.g., the table that other tables point to via `M_Product_Category_ID`). The color column must be added here, not in the referencing table.
 4. In the **Columns** tab, create a new column using the module prefix (e.g., `EM_CRM_Color` or `EM_SMF_Color`).
@@ -50,13 +50,13 @@ The following procedure uses `M_Product_Category` as an example.
     ./gradlew smartbuild
     ```
 
-2. Navigate to the **Window, Tab and Field** window in Etendo Classic.
+2. Navigate to the **Window, Tab and Field** window in the classic UI.
 3. Search for the **Product Category** window.
-4. In the **Field** tab, check if the new column already appears. If it does not, use the **Create Fields from Application Dictionary** process (available in the tab toolbar) to synchronize the window fields with the updated column definition. This step makes the field visible in the Classic ERP interface.
+4. In the **Field** tab, check if the new column already appears. If it does not, use the **Create Fields from Application Dictionary** process (available in the tab toolbar) to synchronize the window fields with the updated column definition. This step makes the field visible in the classic UI.
 
 ### 3. Verify the Configuration
 
-1. Open the **Product Category** window in Etendo Classic.
+1. Open the **Product Category** window in the classic UI.
 2. Select an existing record (e.g., the category *Standard*).
 3. Enter a hex color value in the new field (e.g., `#8E44AD`) and save.
 4. Open the Workspace UI and navigate to the **Products** window (`M_Product`).

@@ -22,7 +22,7 @@ The color system lets you assign a visual color badge to records in a master win
 
 ## Step 1 — Open the Master Record
 
-1. Log in to **Etendo Classic** with a role that has access to the master window.
+1. Log in to the **classic UI** with a role that has access to the master window.
 2. Navigate to the master window configured with a color column.
 3. Open an existing record or create a new one.
 
