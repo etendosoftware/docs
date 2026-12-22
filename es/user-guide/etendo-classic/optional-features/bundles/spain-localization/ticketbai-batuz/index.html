@@ -7513,6 +7513,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#facturas-rectificativas-de-compra-en-batuz" class="md-nav__link">
+    <span class="md-ellipsis">
+      Facturas Rectificativas de Compra en Batuz
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -17929,6 +17938,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#facturas-rectificativas-de-compra-en-batuz" class="md-nav__link">
+    <span class="md-ellipsis">
+      Facturas Rectificativas de Compra en Batuz
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -18224,7 +18242,7 @@
 </ul>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Una vez configurado el tipo de documento rectificativo, en lugar de crear manualmente una nueva factura de venta desde cero para la rectificación, puede utilizar el proceso <a href="../funcionalidades-generales-para-sifs/#crear-rectificacion">Crear Rectificación</a> como alternativa más rápida. Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa <strong>Factura Rectificativa</strong>, con los mismos importes en signo contrario, lista para ajustar según la rectificación que se desee declarar.</p>
+<p>Una vez configurado el tipo de documento rectificativo, en lugar de crear manualmente una nueva factura de venta desde cero para la rectificación, puede utilizar el proceso <a href="../funcionalidades-generales-para-sifs/#crear-rectificacion">Crear Rectificación</a> como alternativa más rápida. Este genera automáticamente, a partir de la factura original ya completada, una nueva factura ya vinculada a ella en la solapa <strong>Factura Rectificativa</strong>, con los mismos importes en signo contrario. La nueva factura ya está marcada como rectificativa por diferencias y lleva el código de factura rectificativa indicado en el proceso.</p>
 </div>
 <h2 id="proceso-de-envio-de-factura">Proceso de Envío de Factura</h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">TicketBai</label><label for="__tabbed_1_2">Batuz</label></div>
@@ -18265,7 +18283,7 @@
 <ol>
 <li>
 <p>Creación de Factura de Compra</p>
-<p>Para iniciar el proceso, cree una factura de compra utilizando una organización que tenga configurada el destino Bizkaia. Esta configuración se realiza desde la ventana de "<strong>Configuración TBAI</strong>" en el sistema. Si la factura a crear es rectificativa, se debe utilizar para la misma un tipo de documento marcado como Rectificativo, y una secuencia configurada con un prefijo.</p>
+<p>Para iniciar el proceso, cree una factura de compra utilizando una organización que tenga configurada el destino Bizkaia. Esta configuración se realiza desde la ventana de "<strong>Configuración TBAI</strong>" en el sistema. Si la factura a crear es rectificativa, se debe utilizar para la misma un tipo de documento marcado como Rectificativo. Consulte <a href="#facturas-rectificativas-de-compra-en-batuz">Facturas Rectificativas de Compra en Batuz</a>.</p>
 </li>
 <li>
 <p>Registro de Factura en Batuz</p>
@@ -18292,6 +18310,34 @@
 <p>Dentro de la ventana "<strong>Procesamiento de Peticiones</strong>" se ha creado un proceso "<strong>Registrar facturas de compra a Batuz</strong>", que puede configurarse para cada organización o entidad legal.</p>
 <p>Tal y como sucede con otros procesos de Etendo, estos podrán configurarse para ser ejecutados de forma inmediata, planificada o programada con una cierta frecuencia, donde permitirán el alta masiva de facturas en Batuz con la cadencia de envío configurada.
 <a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/tbai/process_request_batuz.png" data-desc-position="bottom"><img alt="" src="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/tbai/process_request_batuz.png"></a></p>
+<h3 id="facturas-rectificativas-de-compra-en-batuz">Facturas Rectificativas de Compra en Batuz</h3>
+<p>Las facturas de compra rectificativas se informan en el LROE de Bizkaia (modelo 240, libro de facturas recibidas). Gipuzkoa y Álava no reciben facturas de compra.</p>
+<p>Si la organización tiene destino Bizkaia, el grupo <strong>Integración TicketBAI</strong> de la ventana <strong>Factura (Proveedor)</strong> muestra estos campos:</p>
+<ul>
+<li><strong>Factura Rectificativa</strong>: indica que la factura es rectificativa.</li>
+<li><strong>Código de Factura Rectificativa</strong>: motivo de la rectificación (códigos <strong>R1</strong> a <strong>R5</strong>).</li>
+<li><strong>Tipo de rectificativa</strong>: solo se admite <strong>Por diferencias</strong>.</li>
+</ul>
+<p><strong>Código de Factura Rectificativa</strong> y <strong>Tipo de rectificativa</strong> solo aparecen al marcar <strong>Factura Rectificativa</strong>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/funcionalidades-generales-para-sifs/rectificativa-compra-batuz.png" data-desc-position="bottom"><img alt="" src="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/funcionalidades-generales-para-sifs/rectificativa-compra-batuz.png"></a></p>
+<p>Además, en la solapa <strong>Factura Rectificativa</strong> se deben indicar las facturas del proveedor que se rectifican, y en el campo <strong>Referencia del Proveedor</strong> el número de la factura rectificativa que emitió el proveedor.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Como alternativa más rápida a crear manualmente la factura rectificativa, puede utilizar el proceso <a href="../funcionalidades-generales-para-sifs/#rectificaciones-de-compra">Crear Rectificación</a> desde la factura de compra original. La nueva factura ya está marcada como rectificativa por diferencias y lleva el código de factura rectificativa indicado en el proceso.</p>
+</div>
+<p>Antes del envío, Etendo valida que:</p>
+<ul>
+<li>Estén informados el código y el tipo de factura rectificativa: <em>"Para enviar una factura de compra rectificativa al LROE hay que indicar el código y el tipo de factura rectificativa."</em></li>
+<li>La solapa <strong>Factura Rectificativa</strong> tenga entre 1 y 100 facturas: <em>"Una factura de compra rectificativa debe tener entre 1 y 100 facturas en la solapa Facturas Rectificativas."</em></li>
+<li>Cada factura rectificada tenga informada la <strong>Referencia del Proveedor</strong>: <em>"La factura rectificada ... no tiene informado el campo Referencia del Proveedor."</em></li>
+<li>El tipo de rectificativa sea Por diferencias: <em>"Las facturas de compra rectificativas solo pueden ser por diferencias (I). La rectificación por sustitución (S) no está soportada en compras."</em></li>
+</ul>
+<p>A diferencia de las facturas de venta, en las de compra no se valida el prefijo de la secuencia, ya que se envían con el número de factura del proveedor y no con el número de documento.</p>
+<p>Es normal que en el fichero XML enviado el tipo de factura sea <strong>F1</strong>: el libro de facturas recibidas de Batuz no tiene un tipo de factura propio para las rectificativas. La rectificación se identifica por el código y el tipo de rectificativa que se añaden al fichero, junto con el número (referencia del proveedor) y la fecha de cada factura rectificada.</p>
+<div class="admonition info">
+<p class="admonition-title">Info</p>
+<p>La anulación de facturas de compra en el LROE no está soportada.</p>
+</div>
 </div>
 </div>
 </div>
