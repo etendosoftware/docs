@@ -231,6 +231,14 @@ En el caso de `Locales en el extranjero` los datos a incluir son:
 
 El 347 refleja este tipo de operaciones de forma separada tal y como se explica en el correspondiente caso de usuario.
 
+### Configuración de los terceros
+
+Cuando varios terceros tienen el mismo NIF, sus operaciones se declaran juntas, con el nombre y la dirección de uno solo de ellos. Para elegir cuál, en :material-menu: `Gestión de Datos Maestros` > `Tercero` marque la casilla **Representante 347** en el tercero que se tiene que declarar. Puede marcarse aunque ese tercero no tenga facturas.
+
+![Tercero - Representante 347](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/tercero-representante-347.png)
+
+Si ningún tercero del NIF tiene la casilla marcada, se declara el creado más recientemente entre los que tienen dirección fiscal (ver [Calcular](#calcular)). La casilla se tiene en cuenta tanto en la ventana `Declaraciones del modelo 347` como en el `Generador de declaraciones de impuestos`.
+
 ## Generación del modelo 347
 
 !!! warning
@@ -289,7 +297,12 @@ El botón **Calcular** (disponible mientras la declaración está en **Borrador*
 
 - Tiene en cuenta los impuestos configurados en la declaración y los tipos de documento de `AEAT 347 Tipo de documento`.
 - Incluye solo los terceros cuyas operaciones superan 3.005,06 € y los cobros en efectivo que superan 6.000,00 €.
-- Suma en un único declarado todos los terceros con el mismo NIF, también los inactivos: sus operaciones se declaran igual. El nombre y la dirección del declarado se toman del tercero creado más recientemente entre los que tienen dirección fiscal, prefiriendo los activos. Si un tercero tiene varias direcciones fiscales, se usa la más reciente.
+- Suma en un único declarado todos los terceros con el mismo NIF, también los inactivos: sus operaciones se declaran igual. El nombre y la dirección del declarado se toman de un solo tercero del NIF, elegido en este orden:
+    1. el tercero elegido a mano en la declaración (ver [Cambiar el tercero declarado](#cambiar-el-tercero-declarado));
+    2. el tercero con la casilla **Representante 347** marcada (ver [Configuración de los terceros](#configuracion-de-los-terceros)), aunque no tenga operaciones;
+    3. el tercero creado más recientemente entre los que tienen dirección fiscal, prefiriendo los activos.
+
+    Si el tercero tiene varias direcciones fiscales, se usa la más reciente.
 - Separa los arrendamientos, las transmisiones de inmuebles, la inversión del sujeto pasivo y las operaciones con IVA de caja (RECC).
 
 !!! note
@@ -314,7 +327,11 @@ El resultado se guarda en las solapas:
     - Importe anual y por trimestre.
     - **Importe percibido en metálico** y **Ejercicio de devengo del metálico**.
     - **Transmisiones de inmuebles**, anual y por trimestre.
+    - **Nº de facturas**: cuántas facturas forman los importes de la línea.
+    - **Terceros agrupados**: cuántos terceros con el mismo NIF se suman en la línea. Filtre por valores mayores que 1 para revisar las líneas que agrupan varios terceros.
     - Las marcas **Arrendamiento de local de negocio**, **Inversión del sujeto pasivo** y **Criterio de caja**, y el **Importe devengado por criterio de caja**.
+
+    ![Declaraciones del modelo 347 - Terceros agrupados](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-terceros-agrupados.png)
 
 - **Detalle**: las facturas y los cobros en efectivo que forman los importes de cada declarado. Contiene la misma información que los ficheros `Facturas.csv` y `Metalico.csv` del `Generador de declaraciones de impuestos`, con un **Tipo de origen** (`Factura` o `Cobro en metálico`) y, en las facturas, el **Tipo de línea** (`Normal`, `Arrendamiento`, `Transmisión de inmuebles` o `Inversión del sujeto pasivo`).
 - **Inmuebles**: los locales arrendados del declarado (productos marcados como `Local arrendado`), con su importe, situación, referencia catastral y dirección. Estos datos se copian del producto en el momento del cálculo.
@@ -339,16 +356,17 @@ Durante el cálculo se validan los datos de cada declarado (ver [Validación de 
 Se puede volver a calcular la declaración todas las veces necesarias mientras esté en **Borrador**, por ejemplo después de corregir un tercero o una factura:
 
 - Las líneas con la casilla **Manual** marcada (modificadas a mano) se conservan con sus importes. El NIF, el nombre, la dirección y los datos del inmueble sí se actualizan con los valores actuales del tercero y del producto, para que se vean las correcciones hechas en esas ventanas.
+- Todas las líneas de un mismo NIF se declaran con el mismo tercero. Si una línea modificada a mano tiene un tercero distinto del que se declara para su NIF (porque se eligió otro en otra línea o porque otro tercero tiene marcado **Representante 347**), la línea pasa a mostrar ese tercero y conserva sus importes.
 - El resto de líneas se borra y se calcula de nuevo.
 - El detalle de todas las líneas se vuelve a calcular siempre.
 
-Como una línea conservada mantiene sus datos, los errores de su tercero (por ejemplo, un NIF no válido) podrían pasar desapercibidos. Por eso, Etendo los muestra como un aviso en el **Mensaje de error** y, al terminar el cálculo, añade un mensaje con un enlace a esas líneas. El aviso no cambia el **Estado de validación** de la línea ni impide generar el fichero: revíselo y, si el error es real, corrija el tercero, desmarque **Manual** y vuelva a calcular.
+Como una línea conservada mantiene sus datos, los errores de su tercero (por ejemplo, un NIF no válido) o el cambio de su tercero podrían pasar desapercibidos. Por eso, Etendo los muestra como un aviso en el **Mensaje de error** y, al terminar el cálculo, añade un mensaje con un enlace a esas líneas. El aviso no cambia el **Estado de validación** de la línea ni impide generar el fichero: revíselo y, si el error es real, corrija el tercero, desmarque **Manual** y vuelva a calcular.
 
 #### Revisar y corregir
 
 Mientras la declaración está en **Borrador**, se pueden modificar:
 
-- en la solapa **Declarados**, los importes y la casilla **Incluido en el fichero**;
+- en la solapa **Declarados**, el **Tercero**, los importes y la casilla **Incluido en el fichero**;
 - en la solapa **Inmuebles**, el **Importe**.
 
 Al modificarlos, Etendo marca automáticamente la casilla **Manual** de la línea, que se conserva al volver a calcular. Para descartar los cambios manuales, desmarque **Manual** en el declarado y en sus inmuebles y haga clic en **Calcular**: la línea se calcula de nuevo con los datos de origen.
@@ -363,6 +381,7 @@ Si algo no cuadra, no se guarda y se muestra el motivo, por ejemplo: «No se pue
 
 - **Excluir un declarado**: desmarcar **Incluido en el fichero**. La línea no se incluye en el fichero y los totales de la declaración se calculan sin ella.
 - **Datos del tercero, su dirección o el producto** (NIF, nombre, provincia, país, datos del inmueble): son de solo lectura en la ventana. Se corrigen en el tercero o en el producto y después se vuelve a **Calcular**.
+- **Declarar otro tercero del mismo NIF**: cambiar el **Tercero** de la línea (ver [Cambiar el tercero declarado](#cambiar-el-tercero-declarado)).
 - **Importes incorrectos en origen**: lo recomendable es corregir el documento de origen (factura, cobro o abono) y volver a **Calcular**. La solapa **Detalle** muestra qué documentos forman cada importe.
 
 ![Declaraciones del modelo 347 - Líneas modificadas a mano y excluidas](../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-edicion-manual.png)
@@ -372,6 +391,21 @@ Si algo no cuadra, no se guarda y se muestra el motivo, por ejemplo: «No se pue
 
 !!! note
     No se pueden añadir declarados a mano. Si falta un tercero que debería declararse, revise sus documentos y vuelva a calcular.
+
+##### Cambiar el tercero declarado
+
+Cuando una línea agrupa varios terceros con el mismo NIF, se puede elegir cuál de ellos se declara:
+
+1. En la solapa **Declarados**, seleccionar la línea.
+2. En el campo **Tercero**, elegir otro tercero. Solo se muestran los terceros con el mismo NIF de las organizaciones de la declaración.
+3. Guardar.
+
+Etendo actualiza el nombre, la provincia y el país de la línea con los datos del nuevo tercero y marca la casilla **Manual**. Al volver a calcular, ese tercero se declara para todas las líneas de su NIF, antes que el marcado como **Representante 347**. Si se intenta poner un tercero con otro NIF, no se guarda y se muestra el mensaje «El tercero de un declarado solo se puede sustituir por otro con el mismo CIF/NIF».
+
+Para volver al tercero calculado, desmarque **Manual** en la línea y haga clic en **Calcular**.
+
+!!! tip
+    Si el mismo tercero tiene que declararse para un NIF en todas las declaraciones, márquelo como **Representante 347** en la ventana `Tercero` en lugar de elegirlo en cada declaración.
 
 #### Generar el fichero
 
