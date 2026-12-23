@@ -18,14 +18,16 @@ tags:
 
 | Version | Publication Date | From Core | To Core | Status | GitHub |
 | --- | --- | --- | --- | --- | :---: |
-| [4.2.1](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.2.1){target="_blank"} | 13/11/2026 | 26.3.0 | 26.3.x | CS | :white_check_mark: |
+| [4.2.2](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.2.2){target="_blank"} | 23/12/2026 | 26.3.0 | 26.3.x | CS | :white_check_mark: |
+| [4.2.1](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.2.1){target="_blank"} | 13/11/2026 | 26.3.0 | 26.3.x | C | :white_check_mark: |
 | [4.2.0](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.2.0){target="_blank"} | 30/10/2026 | 26.3.0 | 26.3.x | C | :white_check_mark: |
 | [4.1.1](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.1.1){target="_blank"} | 29/10/2026 | 26.1.0 | 26.1.x | CS | :white_check_mark: |
 | [4.1.0](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.1.0){target="_blank"} | 07/07/2026 | 26.1.0 | 26.1.x | C | :white_check_mark: |
 | [4.0.2](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.0.2){target="_blank"} | 08/04/2026 | 26.1.0 | 26.1.x | C | :white_check_mark: |
 | [4.0.1](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.0.1){target="_blank"} | 01/04/2026 | 26.1.0 | 26.1.x | C | :white_check_mark: |
 | [4.0.0](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/4.0.0){target="_blank"}   | 28/03/2026 | 26.1.0 | 26.1.x | C | :white_check_mark: |
-| [3.8.4](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/3.8.4){target="_blank"} | 13/11/2026 | 25.4.0 | 25.4.x | CS | :white_check_mark: |
+| [3.8.5](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/3.8.5){target="_blank"} | 23/12/2026 | 25.4.0 | 25.4.x | CS | :white_check_mark: |
+| [3.8.4](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/3.8.4){target="_blank"} | 13/11/2026 | 25.4.0 | 25.4.x | C | :white_check_mark: |
 | [3.8.3](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/3.8.3){target="_blank"} | 29/10/2026 | 25.4.0 | 25.4.x | C | :white_check_mark: |
 | [3.8.2](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/3.8.2){target="_blank"}   | 08/04/2026 | 25.4.0 | 25.4.x | C | :white_check_mark: |
 | [3.8.1](https://github.com/etendosoftware/com.etendoerp.warehouse.extensions/releases/tag/3.8.1){target="_blank"}   | 01/04/2026 | 25.4.0 | 25.4.x | C | :white_check_mark: |
