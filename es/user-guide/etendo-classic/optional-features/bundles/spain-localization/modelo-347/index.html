@@ -7331,6 +7331,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#configuracion-de-los-terceros" class="md-nav__link">
+    <span class="md-ellipsis">
+      Configuración de los terceros
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -7395,6 +7404,21 @@
       Revisar y corregir
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Revisar y corregir">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cambiar-el-tercero-declarado" class="md-nav__link">
+    <span class="md-ellipsis">
+      Cambiar el tercero declarado
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -18112,6 +18136,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#configuracion-de-los-terceros" class="md-nav__link">
+    <span class="md-ellipsis">
+      Configuración de los terceros
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -18176,6 +18209,21 @@
       Revisar y corregir
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Revisar y corregir">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cambiar-el-tercero-declarado" class="md-nav__link">
+    <span class="md-ellipsis">
+      Cambiar el tercero declarado
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -18683,6 +18731,10 @@
 <li><strong>Nombre de la vía pública</strong>.</li>
 </ul>
 <p>El 347 refleja este tipo de operaciones de forma separada tal y como se explica en el correspondiente caso de usuario.</p>
+<h3 id="configuracion-de-los-terceros">Configuración de los terceros</h3>
+<p>Cuando varios terceros tienen el mismo <abbr title="Número de Identificación Fiscal">NIF</abbr>, sus operaciones se declaran juntas, con el nombre y la dirección de uno solo de ellos. Para elegir cuál, en <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></span> <code>Gestión de Datos Maestros</code> &gt; <code>Tercero</code> marque la casilla <strong>Representante 347</strong> en el tercero que se tiene que declarar. Puede marcarse aunque ese tercero no tenga facturas.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/tercero-representante-347.png" data-desc-position="bottom"><img alt="Tercero - Representante 347" src="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/tercero-representante-347.png"></a></p>
+<p>Si ningún tercero del <abbr title="Número de Identificación Fiscal">NIF</abbr> tiene la casilla marcada, se declara el creado más recientemente entre los que tienen dirección fiscal (ver <a href="#calcular">Calcular</a>). La casilla se tiene en cuenta tanto en la ventana <code>Declaraciones del modelo 347</code> como en el <code>Generador de declaraciones de impuestos</code>.</p>
 <h2 id="generacion-del-modelo-347">Generación del modelo 347</h2>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -18750,8 +18802,16 @@
 <ul>
 <li>Tiene en cuenta los impuestos configurados en la declaración y los tipos de documento de <code>AEAT 347 Tipo de documento</code>.</li>
 <li>Incluye solo los terceros cuyas operaciones superan 3.005,06 € y los cobros en efectivo que superan 6.000,00 €.</li>
-<li>Suma en un único declarado todos los terceros con el mismo <abbr title="Número de Identificación Fiscal">NIF</abbr>, también los inactivos: sus operaciones se declaran igual. El nombre y la dirección del declarado se toman del tercero creado más recientemente entre los que tienen dirección fiscal, prefiriendo los activos. Si un tercero tiene varias direcciones fiscales, se usa la más reciente.</li>
-<li>Separa los arrendamientos, las transmisiones de inmuebles, la inversión del sujeto pasivo y las operaciones con <abbr title="Impuesto sobre el Valor Añadido">IVA</abbr> de caja (<abbr title="Régimen Especial de Criterio de Caja">RECC</abbr>).</li>
+<li>
+<p>Suma en un único declarado todos los terceros con el mismo <abbr title="Número de Identificación Fiscal">NIF</abbr>, también los inactivos: sus operaciones se declaran igual. El nombre y la dirección del declarado se toman de un solo tercero del <abbr title="Número de Identificación Fiscal">NIF</abbr>, elegido en este orden:</p>
+<ol>
+<li>el tercero elegido a mano en la declaración (ver <a href="#cambiar-el-tercero-declarado">Cambiar el tercero declarado</a>);</li>
+<li>el tercero con la casilla <strong>Representante 347</strong> marcada (ver <a href="#configuracion-de-los-terceros">Configuración de los terceros</a>), aunque no tenga operaciones;</li>
+<li>el tercero creado más recientemente entre los que tienen dirección fiscal, prefiriendo los activos.</li>
+</ol>
+<p>Si el tercero tiene varias direcciones fiscales, se usa la más reciente.
+- Separa los arrendamientos, las transmisiones de inmuebles, la inversión del sujeto pasivo y las operaciones con <abbr title="Impuesto sobre el Valor Añadido">IVA</abbr> de caja (<abbr title="Régimen Especial de Criterio de Caja">RECC</abbr>).</p>
+</li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -18798,8 +18858,11 @@
 <li>Importe anual y por trimestre.</li>
 <li><strong>Importe percibido en metálico</strong> y <strong>Ejercicio de devengo del metálico</strong>.</li>
 <li><strong>Transmisiones de inmuebles</strong>, anual y por trimestre.</li>
+<li><strong>Nº de facturas</strong>: cuántas facturas forman los importes de la línea.</li>
+<li><strong>Terceros agrupados</strong>: cuántos terceros con el mismo <abbr title="Número de Identificación Fiscal">NIF</abbr> se suman en la línea. Filtre por valores mayores que 1 para revisar las líneas que agrupan varios terceros.</li>
 <li>Las marcas <strong>Arrendamiento de local de negocio</strong>, <strong>Inversión del sujeto pasivo</strong> y <strong>Criterio de caja</strong>, y el <strong>Importe devengado por criterio de caja</strong>.</li>
 </ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-terceros-agrupados.png" data-desc-position="bottom"><img alt="Declaraciones del modelo 347 - Terceros agrupados" src="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-terceros-agrupados.png"></a></p>
 </li>
 <li>
 <p><strong>Detalle</strong>: las facturas y los cobros en efectivo que forman los importes de cada declarado. Contiene la misma información que los ficheros <code>Facturas.csv</code> y <code>Metalico.csv</code> del <code>Generador de declaraciones de impuestos</code>, con un <strong>Tipo de origen</strong> (<code>Factura</code> o <code>Cobro en metálico</code>) y, en las facturas, el <strong>Tipo de línea</strong> (<code>Normal</code>, <code>Arrendamiento</code>, <code>Transmisión de inmuebles</code> o <code>Inversión del sujeto pasivo</code>).</p>
@@ -18820,14 +18883,15 @@
 <p>Se puede volver a calcular la declaración todas las veces necesarias mientras esté en <strong>Borrador</strong>, por ejemplo después de corregir un tercero o una factura:</p>
 <ul>
 <li>Las líneas con la casilla <strong>Manual</strong> marcada (modificadas a mano) se conservan con sus importes. El <abbr title="Número de Identificación Fiscal">NIF</abbr>, el nombre, la dirección y los datos del inmueble sí se actualizan con los valores actuales del tercero y del producto, para que se vean las correcciones hechas en esas ventanas.</li>
+<li>Todas las líneas de un mismo <abbr title="Número de Identificación Fiscal">NIF</abbr> se declaran con el mismo tercero. Si una línea modificada a mano tiene un tercero distinto del que se declara para su <abbr title="Número de Identificación Fiscal">NIF</abbr> (porque se eligió otro en otra línea o porque otro tercero tiene marcado <strong>Representante 347</strong>), la línea pasa a mostrar ese tercero y conserva sus importes.</li>
 <li>El resto de líneas se borra y se calcula de nuevo.</li>
 <li>El detalle de todas las líneas se vuelve a calcular siempre.</li>
 </ul>
-<p>Como una línea conservada mantiene sus datos, los errores de su tercero (por ejemplo, un <abbr title="Número de Identificación Fiscal">NIF</abbr> no válido) podrían pasar desapercibidos. Por eso, Etendo los muestra como un aviso en el <strong>Mensaje de error</strong> y, al terminar el cálculo, añade un mensaje con un enlace a esas líneas. El aviso no cambia el <strong>Estado de validación</strong> de la línea ni impide generar el fichero: revíselo y, si el error es real, corrija el tercero, desmarque <strong>Manual</strong> y vuelva a calcular.</p>
+<p>Como una línea conservada mantiene sus datos, los errores de su tercero (por ejemplo, un <abbr title="Número de Identificación Fiscal">NIF</abbr> no válido) o el cambio de su tercero podrían pasar desapercibidos. Por eso, Etendo los muestra como un aviso en el <strong>Mensaje de error</strong> y, al terminar el cálculo, añade un mensaje con un enlace a esas líneas. El aviso no cambia el <strong>Estado de validación</strong> de la línea ni impide generar el fichero: revíselo y, si el error es real, corrija el tercero, desmarque <strong>Manual</strong> y vuelva a calcular.</p>
 <h4 id="revisar-y-corregir">Revisar y corregir</h4>
 <p>Mientras la declaración está en <strong>Borrador</strong>, se pueden modificar:</p>
 <ul>
-<li>en la solapa <strong>Declarados</strong>, los importes y la casilla <strong>Incluido en el fichero</strong>;</li>
+<li>en la solapa <strong>Declarados</strong>, el <strong>Tercero</strong>, los importes y la casilla <strong>Incluido en el fichero</strong>;</li>
 <li>en la solapa <strong>Inmuebles</strong>, el <strong>Importe</strong>.</li>
 </ul>
 <p>Al modificarlos, Etendo marca automáticamente la casilla <strong>Manual</strong> de la línea, que se conserva al volver a calcular. Para descartar los cambios manuales, desmarque <strong>Manual</strong> en el declarado y en sus inmuebles y haga clic en <strong>Calcular</strong>: la línea se calcula de nuevo con los datos de origen.</p>
@@ -18841,6 +18905,7 @@
 <ul>
 <li><strong>Excluir un declarado</strong>: desmarcar <strong>Incluido en el fichero</strong>. La línea no se incluye en el fichero y los totales de la declaración se calculan sin ella.</li>
 <li><strong>Datos del tercero, su dirección o el producto</strong> (<abbr title="Número de Identificación Fiscal">NIF</abbr>, nombre, provincia, país, datos del inmueble): son de solo lectura en la ventana. Se corrigen en el tercero o en el producto y después se vuelve a <strong>Calcular</strong>.</li>
+<li><strong>Declarar otro tercero del mismo <abbr title="Número de Identificación Fiscal">NIF</abbr></strong>: cambiar el <strong>Tercero</strong> de la línea (ver <a href="#cambiar-el-tercero-declarado">Cambiar el tercero declarado</a>).</li>
 <li><strong>Importes incorrectos en origen</strong>: lo recomendable es corregir el documento de origen (factura, cobro o abono) y volver a <strong>Calcular</strong>. La solapa <strong>Detalle</strong> muestra qué documentos forman cada importe.</li>
 </ul>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-edicion-manual.png" data-desc-position="bottom"><img alt="Declaraciones del modelo 347 - Líneas modificadas a mano y excluidas" src="../../../../../../../assets/user-guide/etendo-classic/optional-features/bundles/spain-localization/modelo-347/declaraciones-347-edicion-manual.png"></a></p>
@@ -18851,6 +18916,19 @@
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>No se pueden añadir declarados a mano. Si falta un tercero que debería declararse, revise sus documentos y vuelva a calcular.</p>
+</div>
+<h5 id="cambiar-el-tercero-declarado">Cambiar el tercero declarado</h5>
+<p>Cuando una línea agrupa varios terceros con el mismo <abbr title="Número de Identificación Fiscal">NIF</abbr>, se puede elegir cuál de ellos se declara:</p>
+<ol>
+<li>En la solapa <strong>Declarados</strong>, seleccionar la línea.</li>
+<li>En el campo <strong>Tercero</strong>, elegir otro tercero. Solo se muestran los terceros con el mismo <abbr title="Número de Identificación Fiscal">NIF</abbr> de las organizaciones de la declaración.</li>
+<li>Guardar.</li>
+</ol>
+<p>Etendo actualiza el nombre, la provincia y el país de la línea con los datos del nuevo tercero y marca la casilla <strong>Manual</strong>. Al volver a calcular, ese tercero se declara para todas las líneas de su <abbr title="Número de Identificación Fiscal">NIF</abbr>, antes que el marcado como <strong>Representante 347</strong>. Si se intenta poner un tercero con otro <abbr title="Número de Identificación Fiscal">NIF</abbr>, no se guarda y se muestra el mensaje «El tercero de un declarado solo se puede sustituir por otro con el mismo <abbr title="Código de Identificación Fiscal">CIF</abbr>/<abbr title="Número de Identificación Fiscal">NIF</abbr>».</p>
+<p>Para volver al tercero calculado, desmarque <strong>Manual</strong> en la línea y haga clic en <strong>Calcular</strong>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Si el mismo tercero tiene que declararse para un <abbr title="Número de Identificación Fiscal">NIF</abbr> en todas las declaraciones, márquelo como <strong>Representante 347</strong> en la ventana <code>Tercero</code> en lugar de elegirlo en cada declaración.</p>
 </div>
 <h4 id="generar-el-fichero">Generar el fichero</h4>
 <p>El botón <strong>Generar fichero</strong> escribe el fichero <code>.txt</code> a partir de las líneas guardadas en la ventana, sin volver a calcular: solo se incluyen los declarados con <strong>Incluido en el fichero</strong> marcado, cada uno seguido de sus inmuebles. Por eso, los cambios manuales llegan al fichero. El fichero se descarga y, además, queda adjunto a la declaración.</p>
