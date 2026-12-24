@@ -39,7 +39,8 @@ tags:
 | [4.0.2](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/4.0.2){target="_blank"} | 08/04/2026 | 26.1.0 | 26.1.x | C | :white_check_mark: |
 | [4.0.1](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/4.0.1){target="_blank"} | 31/03/2026 | 26.1.0 | 26.1.x | C | :white_check_mark: |
 | [4.0.0](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/4.0.0){target="_blank"} | 27/03/2026 | 26.1.0 | 26.1.x | C | :white_check_mark: |
-| [3.18.10](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/3.18.10){target="_blank"} | 12/11/2026 | 25.2.0 | 25.4.x | CS | :white_check_mark: |
+| [3.18.11](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/3.18.11){target="_blank"} | 24/12/2026 | 25.2.0 | 25.4.x | CS | :white_check_mark: |
+| [3.18.10](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/3.18.10){target="_blank"} | 12/11/2026 | 25.2.0 | 25.4.x | C | :white_check_mark: |
 | [3.18.9](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/3.18.9){target="_blank"} | 23/10/2026 | 25.2.0 | 25.4.x | C | :white_check_mark: |
 | [3.18.8](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/3.18.8){target="_blank"} | 25/09/2026 | 25.2.0 | 25.4.x | C | :white_check_mark: |
 | [3.18.7](https://github.com/etendosoftware/com.etendoerp.platform.extensions/releases/tag/3.18.7){target="_blank"} | 12/09/2026 | 25.2.0 | 25.4.x | C | :white_check_mark: |
