@@ -27,7 +27,7 @@ Etendo Modern Skin gives Etendo Classic the look of the new Etendo user interfac
 
 ![Sales Order form](../../../../assets/user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin/form.png)
 
-The skin does not change any Etendo Classic file and does not add tables or columns. Turning it off returns the standard appearance at once.
+The skin does not change any Etendo Classic file and does not add tables or columns. Turning it off returns the standard appearance at the next login.
 
 !!!info
     The skin applies to Etendo Classic in a desktop browser. It does not change Etendo Mobile or the new Etendo user interface.
@@ -84,6 +84,8 @@ Set the skin of the whole environment with a preference at system level, and ove
 | Standard skin by default, Modern Skin only for some users | **Modern Skin Enabled** = `N` at system level, and `Y` for those users, roles or clients. |
 | Modern Skin by default, standard skin for a role | **Modern Skin Enabled** = `N` for that role. |
 | Legacy skin for a client | **LegacySkin** = `Y` for that client. |
+
+The login page appears before there is a user, so it follows the system-level value only. With **Modern Skin Enabled** = `N` at system level, everyone sees the standard login page, including the users who have the Modern Skin after logging in.
 
 !!!note
     The same precedence rules apply to every preference: see [Which value applies](#configuration) in the next section.
@@ -174,12 +176,25 @@ Hidden fields keep their values and their validations. Required fields are marke
 !!!note
     The selection is saved in the browser for each user, role and window. It does not follow the user to another browser or computer.
 
+### Saved views
+
+To keep the columns of a window across browsers and computers, save a view with the **Save View** button of the toolbar. Etendo stores saved views on the server.
+
+- While a saved view is applied to the window, chosen from the list or opened as the default view, the view decides the columns. The **Columns** menu changes the grid on screen, and saving the view stores those columns.
+- **Reset** applies the saved view again, with its sort and filter.
+- The **Standard View** returns to the columns chosen in the browser.
+- The fields hidden with the **Fields** menu are not part of a saved view. They stay in the browser.
+
+!!!info
+    Saved views require a Professional Subscription. Without it, the **Columns** menu keeps the selection in the browser only.
+
 ## Considerations
 
-- **Login page:** the login page uses the default colors. It appears before the user logs in, so it does not read the preferences.
+- **Login page:** the login page has the design of the login of the new Etendo interface, with its own colors. It appears before the user logs in, so it does not read **Modern Skin Theme**. It only reads **Modern Skin Enabled** at system level: with `N`, the login page is the standard one.
 
     ![Login page](../../../../assets/user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin/login.png)
 
+- **Loading screen:** the screen shown while Etendo Classic loads after the login keeps the look of the skin for every user, also for the users with **Modern Skin Enabled** set to `N`. It is the same for every user, so the preference cannot reach it.
 - **Classic windows:** processes and reports with the classic appearance, such as **Trial Balance**, take the skin colors and fields. Their own icons keep the standard look.
 - **Legacy skin:** when the Legacy skin is on for a session, the Modern Skin does not apply to it. See [Several skins in the same environment](#several-skins-in-the-same-environment).
 - **Other skin modules:** do not install `com.etendoerp.skin.modern` together with this module. Both change the same elements of the interface.

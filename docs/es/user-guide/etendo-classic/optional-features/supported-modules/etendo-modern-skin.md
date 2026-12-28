@@ -27,7 +27,7 @@ Etendo Modern Skin da a Etendo Classic el aspecto de la nueva interfaz de Etendo
 
 ![Formulario de pedido de venta](../../../../../assets/user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin/form.png)
 
-El skin no modifica ningún archivo de Etendo Classic ni agrega tablas o columnas. Al desactivarlo, vuelve de inmediato la apariencia estándar.
+El skin no modifica ningún archivo de Etendo Classic ni agrega tablas o columnas. Al desactivarlo, la apariencia estándar vuelve en el siguiente inicio de sesión.
 
 !!!info
     El skin se aplica a Etendo Classic en un navegador de escritorio. No modifica Etendo Mobile ni la nueva interfaz de Etendo.
@@ -84,6 +84,8 @@ Configure el skin de todo el entorno con una preferencia a nivel de sistema y mo
 | Skin estándar por defecto, Modern Skin solo para algunos usuarios | **Skin moderno habilitado** = `N` a nivel de sistema, y `Y` para esos usuarios, roles o clientes. |
 | Modern Skin por defecto, skin estándar para un rol | **Skin moderno habilitado** = `N` para ese rol. |
 | Skin Legacy para un cliente | **LegacySkin** = `Y` para ese cliente. |
+
+La página de inicio de sesión aparece antes de que haya un usuario, por lo que solo sigue el valor a nivel de sistema. Con **Skin moderno habilitado** = `N` a nivel de sistema, todos ven la página de inicio de sesión estándar, también los usuarios que tienen el Modern Skin después de iniciar sesión.
 
 !!!note
     Las mismas reglas de prioridad se aplican a todas las preferencias: consulte [Qué valor se aplica](#configuration) en la sección siguiente.
@@ -174,12 +176,25 @@ Los campos ocultos mantienen sus valores y sus validaciones. Los campos obligato
 !!!note
     La selección se guarda en el navegador para cada usuario, rol y ventana. No acompaña al usuario a otro navegador u otra computadora.
 
+### Vistas guardadas { #saved-views }
+
+Para conservar las columnas de una ventana en otros navegadores y computadoras, guarde una vista con el botón **Guardar Vista** de la barra de herramientas. Etendo guarda las vistas en el servidor.
+
+- Mientras una vista guardada está aplicada a la ventana, elegida de la lista o abierta como vista por defecto, la vista decide las columnas. El menú **Columnas** cambia la grilla en pantalla, y al guardar la vista se guardan esas columnas.
+- **Restablecer** vuelve a aplicar la vista guardada, con su orden y su filtro.
+- La **Vista Estándar** vuelve a las columnas elegidas en el navegador.
+- Los campos ocultos con el menú **Campos** no forman parte de una vista guardada. Quedan en el navegador.
+
+!!!info
+    Las vistas guardadas requieren una suscripción Professional. Sin ella, el menú **Columnas** guarda la selección solo en el navegador.
+
 ## Consideraciones { #considerations }
 
-- **Página de inicio de sesión:** usa los colores por defecto. Aparece antes de que el usuario inicie sesión, por lo que no lee las preferencias.
+- **Página de inicio de sesión:** tiene el diseño del inicio de sesión de la nueva interfaz de Etendo, con sus propios colores. Aparece antes de que el usuario inicie sesión, por lo que no lee **Tema del skin moderno**. Solo lee **Skin moderno habilitado** a nivel de sistema: con `N`, la página de inicio de sesión es la estándar.
 
     ![Página de inicio de sesión](../../../../../assets/user-guide/etendo-classic/optional-features/supported-modules/etendo-modern-skin/login.png)
 
+- **Pantalla de carga:** la pantalla que se muestra mientras Etendo Classic carga después de iniciar sesión mantiene el aspecto del skin para todos los usuarios, también para los que tienen **Skin moderno habilitado** en `N`. Es la misma para todos los usuarios, por lo que la preferencia no la alcanza.
 - **Ventanas clásicas:** los procesos e informes con apariencia clásica, como **Balance de sumas y saldos**, toman los colores y los campos del skin. Sus propios íconos mantienen el aspecto estándar.
 - **Skin legado:** cuando el skin Legacy está activo para una sesión, el Modern Skin no se aplica a esa sesión. Consulte [Varios skins en el mismo entorno](#several-skins-in-the-same-environment).
 - **Otros módulos de skin:** no instale `com.etendoerp.skin.modern` junto con este módulo. Ambos modifican los mismos elementos de la interfaz.
