@@ -34,9 +34,28 @@ The skin does not change any Etendo Classic file and does not add tables or colu
 
 ## Installation
 
-The module depends on Etendo Core and on the *User Interface Application* module.
+The module works with Etendo Classic 25.4 to 27.1 and depends on the *User Interface Application* module.
 
-1. Add the module `com.etendo.modern.skin` to the `modules` folder of the installation.
+1. In the `build.gradle` file of the Etendo project, add the module to the `dependencies` area:
+
+    === ":material-language-java: JAR Format"
+
+        ```groovy title="build.gradle"
+        dependencies {
+            implementation('com.etendo:modern.skin:1.1.0')
+        }
+        ```
+
+    === ":octicons-package-16: Sources Format"
+
+        ```groovy title="build.gradle"
+        dependencies {
+            moduleDeps('com.etendo:modern.skin:1.1.0@zip'){ transitive = true }
+        }
+        ```
+
+        Then run `./gradlew expandModules`.
+
 2. Run the update and the build:
 
     ```bash
@@ -45,11 +64,13 @@ The module depends on Etendo Core and on the *User Interface Application* module
 
 3. Restart Tomcat.
 
+For the formats and the authentication to the package repository, see [Install Modules in Etendo Classic](../../../../developer-guide/etendo-classic/getting-started/installation/install-modules-in-etendo.md).
+
 Once installed, the skin is on for every user with the default appearance and the side navigation.
 
 ### Spanish translation
 
-The skin shows a few words of its own: the **Actions** menu, the **Fields** and **Columns** menus, the record count and the notices about hidden fields. They come in English. For Spanish, install the translation module `com.etendo.modern.skin.es_es` in the same way. The rest of the interface keeps the translation of Etendo Core.
+The skin shows a few words of its own: the **Actions** menu, the **Fields** and **Columns** menus, the record count and the notices about hidden fields. They come in English. For Spanish, install the translation module `com.etendo.modern.skin.es_es` in the same way (`com.etendo:modern.skin.es_es:1.0.0`). The rest of the interface keeps the translation of Etendo Core.
 
 ### Uninstallation
 

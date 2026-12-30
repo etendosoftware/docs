@@ -34,9 +34,28 @@ El skin no modifica ningún archivo de Etendo Classic ni agrega tablas o columna
 
 ## Instalación { #installation }
 
-El módulo depende de Etendo Core y del módulo *User Interface Application*.
+El módulo funciona con Etendo Classic 25.4 a 27.1 y depende del módulo *User Interface Application*.
 
-1. Agregue el módulo `com.etendo.modern.skin` a la carpeta `modules` de la instalación.
+1. En el archivo `build.gradle` del proyecto de Etendo, agregue el módulo en el área `dependencies`:
+
+    === ":material-language-java: Formato JAR"
+
+        ```groovy title="build.gradle"
+        dependencies {
+            implementation('com.etendo:modern.skin:1.1.0')
+        }
+        ```
+
+    === ":octicons-package-16: Formato fuente"
+
+        ```groovy title="build.gradle"
+        dependencies {
+            moduleDeps('com.etendo:modern.skin:1.1.0@zip'){ transitive = true }
+        }
+        ```
+
+        Luego ejecute `./gradlew expandModules`.
+
 2. Ejecute la actualización y la compilación:
 
     ```bash
@@ -45,11 +64,13 @@ El módulo depende de Etendo Core y del módulo *User Interface Application*.
 
 3. Reinicie Tomcat.
 
+Para los formatos y la autenticación en el repositorio de paquetes, consulte [Instalar módulos en Etendo Classic](../../../../developer-guide/etendo-classic/getting-started/installation/install-modules-in-etendo.md).
+
 Una vez instalado, el skin queda activo para todos los usuarios con la apariencia por defecto y la navegación lateral.
 
 ### Traducción al español { #spanish-translation }
 
-El skin muestra algunas palabras propias: el menú **Acciones**, los menús **Campos** y **Columnas**, la cantidad de registros y los avisos sobre campos ocultos. Vienen en inglés. Para el español, instale de la misma forma el módulo de traducción `com.etendo.modern.skin.es_es`. El resto de la interfaz mantiene la traducción de Etendo Core.
+El skin muestra algunas palabras propias: el menú **Acciones**, los menús **Campos** y **Columnas**, la cantidad de registros y los avisos sobre campos ocultos. Vienen en inglés. Para el español, instale de la misma forma el módulo de traducción `com.etendo.modern.skin.es_es` (`com.etendo:modern.skin.es_es:1.0.0`). El resto de la interfaz mantiene la traducción de Etendo Core.
 
 ### Desinstalación { #uninstallation }
 
